@@ -15,6 +15,7 @@ import {
   writeLocalActivityCache,
 } from '@site/src/utils/githubActivityClient';
 import ActivityCharts from '@site/src/components/ActivityCharts';
+import AdSlot from '@site/src/components/AdSlot';
 import {localeTag} from '@site/src/utils/dateParts';
 import styles from './activity.module.css';
 
@@ -321,6 +322,8 @@ export default function ActivityPage(): React.ReactElement {
                 fetchedAt={data?.fetchedAt ?? ''}
                 locale={locale}
               />
+
+              <AdSlot />
 
               {tags.length > 0 && (
                 <section className={styles.section}>

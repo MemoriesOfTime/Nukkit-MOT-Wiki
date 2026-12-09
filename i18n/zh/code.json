@@ -816,5 +816,9 @@
   "activity.chart.others": {
     "message": "其他",
     "description": "Aggregated row for remaining authors"
+  },
+  "ad.label": {
+    "message": "广告",
+    "description": "Label shown above an advertisement slot"
   }
 }

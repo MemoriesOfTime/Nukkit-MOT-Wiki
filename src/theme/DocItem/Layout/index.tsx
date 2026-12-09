@@ -15,6 +15,7 @@ import type {Props} from '@theme/DocItem/Layout';
 
 import styles from './styles.module.css';
 import GiscusComponent from '@site/src/components/GiscusComponent';
+import AdSlot from '@site/src/components/AdSlot';
 
 /**
  * Decide if the toc should be rendered, on mobile or desktop viewports
@@ -56,6 +57,8 @@ export default function DocItemLayout({children}: Props): ReactNode {
             <DocItemContent>{children}</DocItemContent>
             <DocItemFooter />
           </article>
+          {/* 正文末尾横幅：读完内容、翻页之前，不打断阅读 */}
+          <AdSlot />
           <DocItemPaginator />
         </div>
         <br></br>

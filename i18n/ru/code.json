@@ -806,5 +806,9 @@
   "activity.chart.others": {
     "message": "Другие",
     "description": "Aggregated row for remaining authors"
+  },
+  "ad.label": {
+    "message": "Реклама",
+    "description": "Label shown above an advertisement slot"
   }
 }
