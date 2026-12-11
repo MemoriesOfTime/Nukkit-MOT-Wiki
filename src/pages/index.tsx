@@ -9,16 +9,14 @@ import Heading from '@theme/Heading';
 import styles from './index.module.css';
 import Translate, {translate} from '@docusaurus/Translate';
 import {useEffect, useRef, useState} from 'react';
-import { redirectToLanguageVersion } from '../redirects';
 
-// bStats 图表走 gh-info-api Worker 中转（大陆直连 bstats.org 缓慢/不可达）；
-// Worker 未部署更新或不可用时逐项回退直连，数字区最多退回 "—" 的现状。
-const BSTATS_CHART_BASE =
-  'https://gh-info-api.nkmot.com/bstats';
-const BSTATS_UPSTREAM_CHART_BASE =
-  'https://bstats.org/api/v1/plugins/10277/charts';
+const BSTATS_CHART_BASE = 'https://gh-info-api.nkmot.com/bstats';
 const BSTATS_MOT_PAGE_URL =
   'https://bstats.org/plugin/server-implementation/Nukkit/10277';
+const BSTATS_CHARTS = ['nukkit_version', 'servers', 'players', 'location'];
+const BSTATS_TIMEOUT_MS = 15000;
+const STATS_CACHE_KEY = 'homepage-bstats:v2';
+const STATS_CACHE_TTL_MS = 10 * 60 * 1000;
 
 type BStatsPieEntry = {
   name?: unknown;
@@ -66,6 +64,51 @@ type Stats = {
   playersTotal: number | null;
   countries: number | null;
 };
+
+// 每张图独立计时：单项失败不会把其余图表一起钉住 TTL
+type ChartCache = Record<string, {ts: number; data: unknown}>;
+
+function readChartCache(): ChartCache {
+  try {
+    const raw = sessionStorage.getItem(STATS_CACHE_KEY);
+    const parsed = raw ? JSON.parse(raw) : null;
+    return parsed && typeof parsed === 'object' ? (parsed as ChartCache) : {};
+  } catch {
+    return {};
+  }
+}
+
+function writeChartCache(cache: ChartCache): void {
+  try {
+    sessionStorage.setItem(STATS_CACHE_KEY, JSON.stringify(cache));
+  } catch {
+    // 隐私模式等场景下 sessionStorage 不可写，跳过缓存即可
+  }
+}
+
+function toStats(data: Record<string, unknown>): Stats {
+  return {
+    motServers: parseMotServerCount(data.nukkit_version),
+    serversTotal: parseLatestValue(data.servers),
+    playersTotal: parseLatestValue(data.players),
+    countries: parseCountryCount(data.location),
+  };
+}
+
+/** 失败（超时 / 非 2xx）返回 null，不影响其他图表。 */
+function fetchChart(chart: string, signal: AbortSignal): Promise<unknown> {
+  return fetch(`${BSTATS_CHART_BASE}/${chart}/data`, {
+    headers: {Accept: 'application/json'},
+    signal,
+  })
+    .then((r) => {
+      if (!r.ok) {
+        throw new Error(`proxy responded ${r.status}`);
+      }
+      return r.json();
+    })
+    .catch(() => null);
+}
 
 function fmt(value: number | null): string {
   return value === null ? '—' : value.toLocaleString();
@@ -153,46 +196,48 @@ function WidelyUsedSection() {
   });
 
   useEffect(() => {
-    const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 6000);
-    const opts: RequestInit = {
-      headers: {Accept: 'application/json'},
-      signal: controller.signal,
-    };
-    const safe = (p: Promise<unknown>) => p.catch(() => null);
-    // 单个图表：先走 Worker 中转，失败（含非 2xx）回退直连 bStats
-    const fetchChart = (chart: string): Promise<unknown> =>
-      fetch(`${BSTATS_CHART_BASE}/${chart}/data`, opts)
-        .then((r) => {
-          if (!r.ok) {
-            throw new Error(`proxy responded ${r.status}`);
-          }
-          return r.json();
-        })
-        .catch(() =>
-          fetch(`${BSTATS_UPSTREAM_CHART_BASE}/${chart}/data`, opts).then((r) => {
-            if (!r.ok) {
-              throw new Error(`upstream responded ${r.status}`);
-            }
-            return r.json();
-          }),
-        );
-    Promise.all([
-      safe(fetchChart('nukkit_version')),
-      safe(fetchChart('servers')),
-      safe(fetchChart('players')),
-      safe(fetchChart('location')),
-    ]).then(([ver, sv, pl, loc]) => {
-      setStats({
-        motServers: parseMotServerCount(ver),
-        serversTotal: parseLatestValue(sv),
-        playersTotal: parseLatestValue(pl),
-        countries: parseCountryCount(loc),
+    const cache = readChartCache();
+    const now = Date.now();
+    const data: Record<string, unknown> = {};
+    const missing: string[] = [];
+    for (const chart of BSTATS_CHARTS) {
+      const hit = cache[chart];
+      if (hit && now - hit.ts <= STATS_CACHE_TTL_MS) {
+        data[chart] = hit.data;
+      } else {
+        missing.push(chart);
+      }
+    }
+    if (missing.length < BSTATS_CHARTS.length) {
+      setStats(toStats(data));
+    }
+    if (missing.length === 0) {
+      return;
+    }
+    // 每图独立 signal 与超时：慢图不连带 abort 其余图表
+    const controllers = missing.map(() => new AbortController());
+    const timers = controllers.map((controller) =>
+      setTimeout(() => controller.abort(), BSTATS_TIMEOUT_MS),
+    );
+    Promise.all(
+      missing.map((chart, i) => fetchChart(chart, controllers[i].signal)),
+    ).then((results) => {
+      if (!results.some((value) => value !== null)) {
+        return;
+      }
+      const next = {...cache};
+      results.forEach((value, i) => {
+        if (value !== null) {
+          data[missing[i]] = value;
+          next[missing[i]] = {ts: Date.now(), data: value};
+        }
       });
+      setStats(toStats(data));
+      writeChartCache(next);
     });
     return () => {
-      clearTimeout(timeout);
-      controller.abort();
+      timers.forEach((timer) => clearTimeout(timer));
+      controllers.forEach((controller) => controller.abort());
     };
   }, []);
 
@@ -344,7 +389,7 @@ function HomepageHeader() {
   const { siteConfig } = useDocusaurusContext();
   const headerRef = useRef<HTMLElement>(null);
 
-  // hero 滚出视口后暂停波浪圆盘旋转，滚回时恢复
+  // hero 滚出视口后暂停波浪平移，滚回时恢复
   useEffect(() => {
     const header = headerRef.current;
     if (!header || !('IntersectionObserver' in window)) {
@@ -359,6 +404,26 @@ function HomepageHeader() {
 
   return (
     <header ref={headerRef} className={clsx('hero hero--primary', styles.heroBanner)}>
+      <svg
+        className={clsx(styles.heroWave, styles.heroWaveBack)}
+        viewBox="0 0 300 100"
+        preserveAspectRatio="none"
+        aria-hidden="true"
+        focusable="false">
+        <g className={styles.heroWaveSwellBack}>
+          <path d="M0 70 C37.5 70 37.5 84 75 84 S112.5 70 150 70 S187.5 84 225 84 S262.5 70 300 70 V0 H0 Z" />
+        </g>
+      </svg>
+      <svg
+        className={clsx(styles.heroWave, styles.heroWaveFront)}
+        viewBox="0 0 300 100"
+        preserveAspectRatio="none"
+        aria-hidden="true"
+        focusable="false">
+        <g className={styles.heroWaveSwellFront}>
+          <path d="M0 70 C37.5 70 37.5 90 75 90 S112.5 70 150 70 S187.5 90 225 90 S262.5 70 300 70 V0 H0 Z" />
+        </g>
+      </svg>
       <div className={clsx('container', styles.heroContent)}>
         <Heading as="h1" className="hero__title">
           <Translate
@@ -406,10 +471,6 @@ function HomepageHeader() {
 }
 
 export default function Home(): React.ReactElement {
-  useEffect(() => {
-    redirectToLanguageVersion();
-  }, []);
-
   // 特性行滚动入场：进入视口时淡入上浮，统一与 hero 的运动语言。
   // prefers-reduced-motion 或不支持 IntersectionObserver 时立即显示。
   useEffect(() => {

@@ -15,20 +15,18 @@
   z-index: 0;
 }
 
-/* 深色模式 hero 同样收敛为深色，与站点夜间基调一致。
-   注意巨型波浪圆盘几乎盖满整个 hero，「视觉底色」其实是圆盘色：
-   圆盘用 primary-darkest 微压暗（白字 ≥5:1），banner 底色再暗一档，
-   只在底部弧线处露出来形成波浪层次（方向与浅色模式相反：夜间的波浪应更暗）。 */
+/* 深色 hero 的「视觉底色」是几乎盖满的波浪层：用 primary-darkest 微压暗
+   （白字 ≥5:1），banner 底色再暗一档，只在波谷露出更深的一层。 */
 [data-theme='dark'] .heroBanner {
-  /* 不支持 color-mix 的内核回退到 primary-darkest（与圆盘同色，波浪隐没但布局不变） */
+  /* 不支持 color-mix 的内核回退到与波浪层同色，层次隐没但布局不变 */
   background-color: var(--ifm-color-primary-darkest);
   background-color: color-mix(in srgb, var(--ifm-color-primary-darkest) 55%, #000);
 }
 
-[data-theme='dark'] .heroBanner::before,
-[data-theme='dark'] .heroBanner::after {
-  background-color: var(--ifm-color-primary-darkest);
-  background-color: color-mix(in srgb, var(--ifm-color-primary-darkest) 88%, #000);
+[data-theme='dark'] .heroWaveBack,
+[data-theme='dark'] .heroWaveFront {
+  fill: var(--ifm-color-primary-darkest);
+  fill: color-mix(in srgb, var(--ifm-color-primary-darkest) 88%, #000);
 }
 
 /* Infima 深色模式把 hero 文字翻成黑色，深底上需要保持白字 */
@@ -53,56 +51,83 @@
   animation-delay: 120ms;
 }
 
-/* Adding before and after for wave effects */
-.heroBanner::before,
-.heroBanner::after {
-  content: "";
+/* 波浪背景：两层横移 SVG（后层不透明、前层 50%）。
+   width 300% + viewBox 300 让 1 单位 = 1% 视口宽 / hero 高；路径周期 150 单位，
+   平移 -50% 即无缝循环。 */
+.heroWave {
   position: absolute;
-  left: 50%;
-  min-width: 360vw;
-  min-height: 360vw;
-  /* Wave circle background. 波浪圆的内部颜色（浅色模式用浅色档主色，与加深后的 hero 底保持层次） */
-  background-color: var(--ifm-color-primary-lightest);
-  animation-name: rotate;
-  animation-iteration-count: infinite;
-  animation-timing-function: linear;
-  border-radius: 47%;
-  /* 与 rotate 关键帧保持一致，避免 reduced-motion 关闭动画后圆盘位置突变 */
-  transform: translateX(-50%) rotate(0);
+  top: 0;
+  left: 0;
   z-index: -1;
+  width: 300%;
+  height: 100%;
+  pointer-events: none;
 }
 
-.heroBanner::before {
-  bottom: 15vh;
-  /* Slower rotation for a calming effect */
-  animation-duration: 10s;
+.heroWaveBack {
+  fill: var(--ifm-color-primary-lightest);
+  animation: hero-wave-drift 14s linear infinite;
 }
 
-.heroBanner::after {
-  bottom: 12vh;
+.heroWaveFront {
+  fill: var(--ifm-color-primary-lightest);
   opacity: 0.5;
-  animation-duration: 16s;
+  animation: hero-wave-drift 22s linear infinite;
+  /* 负延迟错开相位，两层不同步 */
+  animation-delay: -8s;
 }
 
-/* hero 滚出视口后由 IntersectionObserver 切换，暂停波浪圆盘旋转 */
-.heroWavesPaused::before,
-.heroWavesPaused::after {
-  animation-play-state: paused;
+/* 垂直涨落放在内层 <g>，避免覆盖 <svg> 上的横向 transform。
+   只向上偏移：向下会让波浪层顶部露出 hero 底色。 */
+.heroWaveSwellBack {
+  animation: hero-wave-swell-back 5s ease-in-out infinite;
+  animation-delay: -1.5s;
 }
 
-/* Keyframes for the rotating animation */
-@keyframes rotate {
+.heroWaveSwellFront {
+  animation: hero-wave-swell-front 8s ease-in-out infinite;
+  animation-delay: -3s;
+}
+
+@keyframes hero-wave-drift {
   0% {
-    transform: translateX(-50%) rotateZ(0deg);
-  }
-
-  50% {
-    transform: translateX(-50%) rotateZ(180deg);
+    transform: translateX(0);
   }
 
   100% {
-    transform: translateX(-50%) rotateZ(360deg);
+    transform: translateX(-50%);
   }
+}
+
+/* 前层波幅大于后层，波带间距随之呼吸 */
+@keyframes hero-wave-swell-back {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+
+  50% {
+    transform: translateY(-3px);
+  }
+}
+
+@keyframes hero-wave-swell-front {
+  0%,
+  100% {
+    transform: translateY(-1px);
+  }
+
+  50% {
+    transform: translateY(-5.5px);
+  }
+}
+
+/* hero 滚出视口后由 IntersectionObserver 切换，暂停波浪平移与涨落 */
+.heroWavesPaused .heroWaveBack,
+.heroWavesPaused .heroWaveFront,
+.heroWavesPaused .heroWaveSwellBack,
+.heroWavesPaused .heroWaveSwellFront {
+  animation-play-state: paused;
 }
 
 @keyframes hero-enter {
@@ -315,8 +340,10 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .heroBanner::before,
-  .heroBanner::after {
+  .heroWaveBack,
+  .heroWaveFront,
+  .heroWaveSwellBack,
+  .heroWaveSwellFront {
     animation: none;
   }
 

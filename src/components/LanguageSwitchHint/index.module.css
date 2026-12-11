@@ -84,6 +84,8 @@
 
 @media (max-width: 480px) {
   .hint {
+    /* 必须定宽：left: 50% 下收缩宽度只有半屏，文字会被挤成一字一行 */
+    width: calc(100% - 32px);
     gap: 8px;
     padding: 10px 12px;
   }

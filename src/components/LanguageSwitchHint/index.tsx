@@ -3,8 +3,7 @@ import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
 import { languageRedirects } from '@site/src/redirects';
 import styles from './index.module.css';
 
-// 浏览器语言与站点语言不一致时，在英文版页面底部弹出的切换引导。
-// 与首页 redirectToLanguageVersion 互补：首页自动跳转，其余页面改为提示。
+// 首页已由 head 内联脚本自动跳转；其余页面用底部提示引导浏览器语言不匹配的用户。
 
 // 文案按目标语言写死，不走 <Translate>：提示条只出现在英文版页面上，
 // 翻译组件只会取当前页面语言（en），无法给中文/俄语用户显示母语文案
@@ -29,7 +28,7 @@ const FALLBACK_TEXT = {
 
 const DISMISSED_KEY = 'languageSwitchHintDismissed';
 
-// 晚于首页 redirectToLanguageVersion 的整页跳转，避免提示条在跳转前闪现
+// 稍后再弹，避免一进页面就跳出提示条
 const SHOW_DELAY_MS = 900;
 
 function matchTargetLanguage(): string | null {
@@ -53,8 +52,7 @@ export default function LanguageSwitchHint(): ReactNode {
       const timer = setTimeout(() => setTarget('zh'), SHOW_DELAY_MS);
       return () => clearTimeout(timer);
     }
-    // 与 redirectToLanguageVersion 一致仅生产构建生效：
-    // dev 服务器的 locale 没有路径前缀，跳转会 404
+    // 仅生产构建生效：dev 的 locale 没有路径前缀，跳转会 404
     if (process.env.NODE_ENV !== 'production') {
       return;
     }

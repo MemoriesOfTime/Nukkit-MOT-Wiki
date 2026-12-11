@@ -2,6 +2,28 @@ import type { Config } from '@docusaurus/types';
 import type * as Preset from '@docusaurus/preset-classic';
 import prismLight from './src/utils/prismLight';
 import prismDark from './src/utils/prismDark';
+import {languageRedirects} from './src/redirects';
+
+// 首绘前完成语言跳转，省掉「先加载英文首页、hydration 后再整页跳转」的一轮。
+// 只跳英文首页 '/'；语言首页仅写会话标记，每会话一次。
+const homepagePaths = ['/', ...Object.values(languageRedirects)];
+const languageRedirectScript = `(function () {
+  var path = location.pathname;
+  if (${JSON.stringify(homepagePaths)}.indexOf(path) === -1) return;
+  try {
+    if (sessionStorage.getItem('notFirstOpen') === 'true') return;
+    sessionStorage.setItem('notFirstOpen', 'true');
+  } catch (e) {}
+  if (path !== '/') return;
+  var lang = navigator.language || '';
+  var map = ${JSON.stringify(languageRedirects)};
+  for (var key in map) {
+    if (lang.indexOf(key) === 0) {
+      location.replace(map[key]);
+      return;
+    }
+  }
+})();`;
 
 const config: Config = {
   title: 'Nukkit Memories Of Time',
@@ -85,12 +107,15 @@ const config: Config = {
 
   // 预连接第三方域名，减少首次请求的 DNS/TLS 握手延迟
   headTags: [
+    // 仅生产构建注入：dev 服务器的 locale 没有路径前缀，跳转会 404
+    ...(process.env.NODE_ENV === 'production'
+      ? [{tagName: 'script', attributes: {}, innerHTML: languageRedirectScript}]
+      : []),
     // JS 可用标记：首绘前给 <html> 加 .js，供 CSS 做 JS 门控（如首页滚动入场）
     {tagName: 'script', attributes: {}, innerHTML: `document.documentElement.classList.add('js');`},
     {tagName: 'link', attributes: {rel: 'preconnect', href: 'https://giscus.app'}},
     {tagName: 'link', attributes: {rel: 'preconnect', href: 'https://www.googletagmanager.com'}},
     {tagName: 'link', attributes: {rel: 'preconnect', href: 'https://gh-info-api.nkmot.com'}},
-    {tagName: 'link', attributes: {rel: 'preconnect', href: 'https://bstats.org'}},
   ],
 
   themeConfig: {
