@@ -29,17 +29,20 @@ jobs:
         run: |
           set -euo pipefail
 
-          README=$(curl -sf https://raw.githubusercontent.com/MemoriesOfTime/Nukkit-MOT/master/README.md)
+          if ! README=$(curl -sf https://raw.githubusercontent.com/MemoriesOfTime/Nukkit-MOT/master/README.md); then
+            echo "::error::Failed to download README from MemoriesOfTime/Nukkit-MOT"
+            exit 1
+          fi
 
-          # 提取支持版本范围，匹配 "Support for X.X – X.X.X version" 格式（容忍 – 或 -）
-          NEW_RANGE=$(echo "$README" | grep -oP 'Support for \K[0-9.]+ [–-] [0-9.]+' | head -1)
+          # 提取支持版本范围，匹配 "Support for [versions] X.X – X.X.X" 格式（容忍 – 或 -）；
+          NEW_RANGE=$(echo "$README" | grep -m1 -oP 'Support for (?:versions )?\K[0-9.]+ [–-] [0-9.]+' || true)
           if ! echo "$NEW_RANGE" | grep -qP '^[0-9.]+ [–-] [0-9.]+$'; then
             echo "::error::Failed to parse supported version range from README"
             exit 1
           fi
 
           # 提取 Maven Central 发布版本（com.nukkit-mot:nukkit-mot:1.26.40-R1）
-          NEW_MAVEN=$(echo "$README" | grep -oP 'com\.nukkit-mot:nukkit-mot:\K[0-9.]+-R[0-9.]+' | head -1)
+          NEW_MAVEN=$(echo "$README" | grep -m1 -oP 'com\.nukkit-mot:nukkit-mot:\K[0-9.]+-R[0-9.]+' || true)
           if ! echo "$NEW_MAVEN" | grep -qP '^[0-9]+\.[0-9]+\.[0-9]+-R[0-9]+(\.[0-9]+)?$'; then
             echo "::error::Failed to parse Maven release version from README"
             exit 1
