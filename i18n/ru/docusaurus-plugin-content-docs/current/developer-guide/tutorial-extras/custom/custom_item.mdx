@@ -174,7 +174,10 @@ CustomItemDefinition.simpleBuilder(ItemCustom item, CreativeItemCategory creativ
 И наконец, зарегистрируйте предмет в методе `onEnable` главного класса плагина:
 
 ```java title="ExamplePlugin.java"
+package cn.nukkitmot.exampleplugin;
+
 import cn.nukkit.item.Item;
+import cn.nukkit.plugin.PluginBase;
 import cn.nukkitmot.exampleplugin.custom.item.CandyCaneSword;
 
 public class ExamplePlugin extends PluginBase {

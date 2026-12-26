@@ -28,7 +28,9 @@ DDUI 是 Data-Driven UI 的缩写，是 Nukkit-MOT 基于 Bedrock 数据存储�
 - 客户端数据存储回传从协议 `v1_21_130_28` 开始处理。
 - 屏幕关闭后的服务端清理从协议 `v1_26_10` 开始处理。
 
-这说明 DDUI 面向的是较新的 Bedrock 协议范围。如果你的服务器需要兼容更早的协议版本，建议先自行验证回调和关闭行为是否符合预期。
+`DataDrivenScreen.show()` 在低于 `v1_26_0` 的协议上会直接返回，即使服务端可以解析某些更早版本的回包。请为这些玩家显示[传统表单](form.mdx)。替换已打开的屏幕时，新屏幕会延迟 20 tick 显示。
+
+对于基岩版 1.26.70 及以上客户端，服务端会定义具名变量，并分别跟踪每个变量的更新次数。插件使用 `Observable` 绑定数据，测试时请同时验证服务端推送和客户端回写。
 
 ## 核心概念
 
@@ -198,19 +200,32 @@ package cn.nukkitmot.exampleplugin.form;
 
 import cn.nukkit.Player;
 import cn.nukkit.ddui.MessageBox;
+import cn.nukkit.form.window.FormWindowModal;
+import cn.nukkit.network.protocol.ProtocolInfo;
 
 public final class DemoDDUIMessageBox {
     public static void open(Player player) {
-        MessageBox box = new MessageBox("删除世界")
-                .body("该操作无法撤销。")
-                .button1("确认", "删除选中的世界", p -> {
-                    p.sendMessage("世界已删除。");
-                })
-                .button2("取消", p -> {
-                    p.sendMessage("操作已取消。");
-                });
+        String title = "删除世界";
+        String body = "该操作无法撤销。";
+        String confirm = "确认";
+        String cancel = "取消";
 
-        box.show(player);
+        if (player.protocol < ProtocolInfo.v1_26_0) {
+            FormWindowModal form = new FormWindowModal(title, body, confirm, cancel);
+            form.addHandler((p, id) -> {
+                if (form.wasClosed()) return;
+                p.sendMessage(form.getResponse().getClickedButtonId() == 0
+                        ? "已确认。" : "操作已取消。");
+            });
+            player.showFormWindow(form);
+            return;
+        }
+
+        new MessageBox(title)
+                .body(body)
+                .button1(confirm, "删除选中的世界", p -> p.sendMessage("已确认。"))
+                .button2(cancel, p -> p.sendMessage("操作已取消。"))
+                .show(player);
     }
 }
 ```

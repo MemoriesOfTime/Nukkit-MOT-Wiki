@@ -164,6 +164,24 @@ plugins/HelloWorldPlugin/
 
 Файлы из `src/main/resources/` попадают в jar. Именно поэтому `plugin.yml` должен находиться там, а позже там же будет находиться и ваш стандартный `config.yml`.
 
+### Встроенные пакеты в JAR плагина {#bundled-packs}
+
+Поместите пакет ресурсов в `assets/resource_pack/`, а пакеты поведения в `assets/behaviour_packs/`. Пример структуры `src/main/resources/` для двух пакетов поведения.
+
+```text
+plugin.yml
+assets/
+├── resource_pack/
+│   └── manifest.json
+└── behaviour_packs/
+    ├── pets/
+    │   └── manifest.json
+    └── quests/
+        └── manifest.json
+```
+
+Каждому пакету поведения нужны собственный UUID и модуль `data`. Если в самом `behaviour_packs/` есть манифест, загрузится только этот пакет. Иначе загрузчик ищет `manifest.json` или `pack_manifest.json` только в подкаталогах первого уровня. Проверьте пути в собранном JAR и [перезагрузите встроенные пакеты](../../user-guide/server-config/resourcepacks-encryption.mdx#restart-server).
+
 ## Автоматическое разрешение Maven-библиотек (`plugin.yml`) {#auto-resolve-maven-libraries-pluginyml}
 
 Вместо того чтобы вшивать (shading) большие сторонние библиотеки в jar вашего плагина и раздувать его размер, вы можете объявить их Maven-координаты прямо в `plugin.yml`. Nukkit-MOT скачивает каждую библиотеку в общую папку `libraries/` внутри каталога данных сервера и подключает её к собственному `ClassLoader` вашего плагина во время загрузки.

@@ -86,15 +86,9 @@ You can modify configuration files according to plugin documentation. After modi
 plugins
 ```
 
-### Reload Plugin (some plugins support this)
+### Reloading plugins
 
-```
-reload
-```
-
-:::caution Warning
-Frequent use of the `reload` command may cause memory leaks or other issues. It's recommended to restart the server instead.
-:::
+Use the plugin's own reload command if it provides one. `/reload` reloads all plugins and server settings. Run it again within 100 ticks (about 5 seconds at 20 TPS) to confirm. Restart after replacing plugins that register custom blocks. For pack changes, see [reloading packs](../server-config/resourcepacks-encryption.mdx#restart-server).
 
 ### Uninstall Plugin
 

@@ -28,7 +28,9 @@ Based on the current packet processors in Nukkit-MOT:
 - Client data-store updates are handled from protocol `v1_21_130_28` and above.
 - Screen-close cleanup packets are handled from protocol `v1_26_10` and above.
 
-That means DDUI is intended for modern Bedrock protocol support. If you target older protocol ranges, validate the exact behavior before relying on reactive callbacks.
+`DataDrivenScreen.show()` returns immediately below `v1_26_0`, even though the server can parse some earlier packets. For those players, open a [classic form](form.mdx). When replacing an open screen, allow 20 ticks for the next one to appear.
+
+For Bedrock 1.26.70 and later, the server defines named variables and tracks updates to each one. Use `Observable` in your plugin and test both server updates and client edits.
 
 ## Core Concepts
 
@@ -198,19 +200,32 @@ package cn.nukkitmot.exampleplugin.form;
 
 import cn.nukkit.Player;
 import cn.nukkit.ddui.MessageBox;
+import cn.nukkit.form.window.FormWindowModal;
+import cn.nukkit.network.protocol.ProtocolInfo;
 
 public final class DemoDDUIMessageBox {
     public static void open(Player player) {
-        MessageBox box = new MessageBox("Delete World")
-                .body("This action cannot be undone.")
-                .button1("Confirm", "Delete the selected world", p -> {
-                    p.sendMessage("World deleted.");
-                })
-                .button2("Cancel", p -> {
-                    p.sendMessage("Operation cancelled.");
-                });
+        String title = "Delete World";
+        String body = "This action cannot be undone.";
+        String confirm = "Confirm";
+        String cancel = "Cancel";
 
-        box.show(player);
+        if (player.protocol < ProtocolInfo.v1_26_0) {
+            FormWindowModal form = new FormWindowModal(title, body, confirm, cancel);
+            form.addHandler((p, id) -> {
+                if (form.wasClosed()) return;
+                p.sendMessage(form.getResponse().getClickedButtonId() == 0
+                        ? "Confirmed." : "Operation cancelled.");
+            });
+            player.showFormWindow(form);
+            return;
+        }
+
+        new MessageBox(title)
+                .body(body)
+                .button1(confirm, "Delete the selected world", p -> p.sendMessage("Confirmed."))
+                .button2(cancel, p -> p.sendMessage("Operation cancelled."))
+                .show(player);
     }
 }
 ```

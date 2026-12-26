@@ -398,7 +398,7 @@ enable remote console access
 
 rcon isn't very secure way to remote control the server
 
-rcon uses the same port (but TCP) as the server
+Use a separate TCP port for RCON (default `25575`). NetherNet signaling already listens on TCP `server-port` by default. Binding both to the same address and TCP port can prevent the server from starting.
 
 :::
 

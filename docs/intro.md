@@ -22,11 +22,12 @@ Nukkit-MOT is a fork of [Nukkit](https://github.com/CloudburstMC/Nukkit) that pr
 2. Supports most entities with AI
 3. Support for the nether world and The End
 4. Generation of dungeons and caves
-5. Support for vanilla commands
+5. Support for [vanilla commands](user-guide/commands.md)
 6. Support for NetEase clients
+7. [World import](developer-guide/guides/world.md#import-worlds) supports Bedrock LevelDB through 1.26.70 and Java Edition Anvil from 1.2.1 to 26.4.
 
 ## How to install? {#how-to-install}
-1. Install Java 21 or higher
+1. Install Java (21+ recommended). See [runtime requirements](user-guide/getting-started/preparation.md).
 2. Download the .jar file from the links below
 3. Write a command to run: `java -jar Nukkit-MOT-SNAPSHOT.jar` (change `Nukkit-MOT-SNAPSHOT.jar` to the name of the file you downloaded)
 
@@ -40,12 +41,11 @@ docker run -d --name nukkit-mot \
   --restart unless-stopped \
   memoriesoftime/nukkit-mot:latest
 ```
-- `:latest` and `:<short-sha>` are development snapshots built from the master branch.
-- `:1.26.30-R1` style tags are stable releases mirroring Maven Central.
+- `:latest` (Java 21) and `:java25` track `master`. To pin a build, use its digest, e.g. `memoriesoftime/nukkit-mot@sha256:…`.
 - All worlds, plugins, players and `server.properties` live under the `/data` volume.
 
 ## Links {#links}
-- __🌐 Download: [Jenkins](https://motci.cn/job/Nukkit-MOT/) / [GitHub Actions](https://github.com/MemoriesOfTime/Nukkit-MOT/actions/workflows/maven.yml?query=branch%3Amaster)__
+- __🌐 Download: [Jenkins](https://motci.cn/job/Nukkit-MOT/) / [GitHub Actions](https://github.com/MemoriesOfTime/Nukkit-MOT/actions/workflows/maven.yml?query=branch%3Amaster) / [GitHub Releases](https://github.com/MemoriesOfTime/Nukkit-MOT/releases/tag/snapshot)__
 - __💬 Discuss: [Discord](https://discord.gg/pJjQDQC) / [QQ Group](https://jq.qq.com/?_wv=1027&k=5aIuYMH)__
 - __🔌 Plugins: [Nukkit Forum](https://cloudburstmc.org/resources/categories/nukkit-plugins.1/) / [Nukkit-MOT Forum](https://bbs.nukkit-mot.com/resources/)__
 - __🐞 [Report a Bug](https://github.com/MemoriesOfTime/Nukkit-MOT/issues/new/choose)__
@@ -58,10 +58,10 @@ The documentation is now split into two main tracks:
 - **Developer Documentation**: for plugin and tooling developers. Start with [First Java Plugin](developer-guide/tutorial-basics/frist_java_plugin.mdx), then continue with [Guides](developer-guide/guides/world.md) and [Custom Content APIs](/docs/developer-guide/tutorial-extras/custom).
 
 ## Maven {#maven}
+
 #### Repository: {#maven-repository}
 ```xml
 <repositories>
-    <!-- Release builds come from Maven Central; SNAPSHOT builds require the repo.lanink.cn repo -->
     <repository>
         <id>repo-lanink-cn</id>
         <url>https://repo.lanink.cn/repository/maven-public/</url>
@@ -71,17 +71,6 @@ The documentation is now split into two main tracks:
 
 #### Dependencies: {#maven-dependencies}
 ```xml
-<!-- Release -->
-<dependencies>
-    <dependency>
-        <groupId>com.nukkit-mot</groupId>
-        <artifactId>nukkit-mot</artifactId>
-        <version>1.26.70-R1</version>
-        <scope>provided</scope>
-    </dependency>
-</dependencies>
-
-<!-- SNAPSHOT -->
 <dependencies>
     <dependency>
         <groupId>cn.nukkit</groupId>
@@ -92,24 +81,19 @@ The documentation is now split into two main tracks:
 </dependencies>
 ```
 
+To pin the API dependency to a version on Maven Central, use `com.nukkit-mot:nukkit-mot:1.26.70-R1`.
+
 ## Gradle {#gradle}
 #### Repository: {#gradle-repository}
 ```kts
 repositories {
     mavenCentral()
-    // SNAPSHOT builds require the repo.lanink.cn repo
     maven("https://repo.lanink.cn/repository/maven-public/")
 } 
 ```
 
 #### Dependencies: {#gradle-dependencies}
 ```kts
-// Release
-dependencies {
-    compileOnly("com.nukkit-mot:nukkit-mot:1.26.70-R1")
-}
-
-// SNAPSHOT
 dependencies {
     compileOnly("cn.nukkit:Nukkit:MOT-SNAPSHOT")
 }

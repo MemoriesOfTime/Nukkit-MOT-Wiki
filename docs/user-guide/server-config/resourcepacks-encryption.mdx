@@ -64,7 +64,7 @@ Nukkit-MOT is only responsible for passing the key to the client and does not pa
 :::
 
 ## 🔑 Configure the Encryption Key \{#configure-key}
-Encryption keys are configured in the `packs.yml` file inside the server's `resource_packs` folder (the old `<pack name>.mcpack.key` sidecar files are no longer read). The file is generated automatically on first startup and is keyed by the pack's UUID, which you can find in the pack's `manifest.json` under `header.uuid`.
+Configure encryption keys in `resource_packs/packs.yml`. The server generates this file on first startup. Each entry uses the pack UUID from `header.uuid` in the pack’s `manifest.json`.
 
 <FolderView
   paths={[
@@ -86,11 +86,15 @@ Encryption keys are configured in the `packs.yml` file inside the server's `reso
 - `priority` (optional): the position of this pack in the resource pack stack (a whole number, `0` by default). A pack with a higher priority sits higher in the stack and overrides what the packs below it define; packs with equal priority keep their load order (by file name).
 
 :::tip NetEase Packs
-Files named `*.netease*` are only sent to players using the NetEase client.
+For NetEase clients only, use a filename containing `.netease.` (e.g. `demo.netease.mcpack`) or a directory ending in `.netease`. Matching ignores case. `demo_netease.mcpack` does not match.
 :::
 
-## 🔄 Restart the Server \{#restart-server}
-After modifying the configuration, you must restart the server for the encryption to take effect (Nukkit-MOT only loads resource pack configurations at startup).
+## Apply pack changes {#restart-server}
+
+- **Packs on disk** — run `/reloadpack` (permission `nukkit.command.reloadpack`) to rescan `resource_packs/` and `behaviour_packs/` and reapply keys, CDN URLs and priorities from `resource_packs/packs.yml`. Check the pack counts and warnings in the console.
+- **Packs bundled with plugins** — `/reloadpack` keeps the loaded instances. To read new content from a plugin JAR, restart the server or run `/reload`, which reloads all plugins.
+
+Players already online need to reconnect to receive the updated packs.
 
 ## ❓ FAQ \{#faq}
 | Question | Answer |

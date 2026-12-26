@@ -14,42 +14,21 @@ sidebar_position: 1
 
 插件可以向 Nukkit-MOT 注册监听器来在事件发生的时候做出反应。
 
-每个事件对象都包含了对事件的描述，通常事件监听器会在事件发生之前被调用，此时监听器可以通过取消事件来阻止事件真的发生，如果没有任何事件监听器取消了这个事件，那么它就会真正地在游戏内发生。
+同一个事件的监听器按 `LOWEST` 到 `MONITOR` 的顺序，在触发事件的线程上依次执行。例如 `PlayerAsyncPreLoginEvent` 由异步任务触发。修改玩家或世界状态前，请通过[调度器](scheduler.mdx)切回主线程，避免在主线程执行耗时 I/O。
 
-监听器的执行是单线程的，所有监听器在注册的时候都要给 Nukkit-MOT 提供它的优先级，Nukkit-MOT 会按照优先级将监听器排序，然后依次执行监听器。
-
-:::note
-
-单线程意味着，您不能在事件中执行耗时操作，否则会影响服务器的正常运行。
-
-:::
-
-很可能在您的插件的监听器被执行之间这个事件已经被取消了，但通常这不会影响您的监听器的执行，您的监听器仍然会被执行，您可以通过 `event.isCancelled()` 来判断事件是否被取消了。
-
-:::warning
-
-特别注意的是，优先级越高，执行顺序越往后排。
-也就是说，优先级越低，越优先执行！
-
-:::
+对可取消事件调用 `setCancelled(true)` 后，分发仍按原顺序继续。设置了 `ignoreCancelled = true` 的监听器会跳过已取消的事件，其他监听器可以读取 `event.isCancelled()`。事件触发方根据最终状态决定是否执行操作。
 
 ### 流程图 \{#flowchart}
-<div style={{textAlign: 'center'}}>
+
 ```mermaid
-graph TD;
-    A([特定行为或动作触发]) -->|创建事件| B[创建事件对象，包含所有相关数据]
-    B --> D[按注册顺序排序监听器]
-    D --> C[/按顺序执行每个监听器/]
-    C -->|事件被取消| F[检查是否还需重新排序监听器]
-    F -->|是| D
-    F -->|否| Z([处理结束])
-    C -->|事件未被取消| E[Nukkit执行事件相关的动作]
-    E --> Z
-    style A fill:#f9f,stroke:#333,stroke-width:2px,color:black
-    style C fill:#cfc,stroke:#333,stroke-width:2px,color:black
-    style Z fill:#ccf,stroke:#333,stroke-width:2px,color:black
+flowchart TD
+    A["分发事件"] --> B{"按优先级还有下一个监听器吗？"}
+    B -->|是| C{"事件已取消且该监听器设置了 ignoreCancelled 吗？"}
+    C -->|是| B
+    C -->|否| D["调用该监听器"]
+    D --> B
+    B -->|否| E["返回事件触发方"]
 ```
-</div>
 
 ## 事件监听器 \{#event-listeners}
 
@@ -137,7 +116,7 @@ public enum EventPriority {
      * 
      * 在这个优先级下不应对事件做任何修改
      * 
-     * 修改指的是通过 `Event#setCanneled()` 取消事件，以及修改事件携带的数据。 
+     * 修改指的是通过 `Event#setCancelled()` 取消事件，以及修改事件携带的数据。
      */
     MONITOR(5);
 
@@ -158,6 +137,10 @@ public enum EventPriority {
 事件监听器必须在插件启动时注册，以确保它们能够响应事件。这可以通过插件的 `onEnable` 方法完成：
 
 ```java title="ExamplePlugin.java"
+package cn.nukkitmot.exampleplugin;
+
+import cn.nukkit.plugin.PluginBase;
+
 public class ExamplePlugin extends PluginBase {
     @Override
     public void onEnable() {
@@ -170,6 +153,24 @@ public class ExamplePlugin extends PluginBase {
 ```
 
 此方法中，我们创建了 `EventListener` 的实例，并通过插件管理器注册它。这确保了每当相关事件发生时，我们的 `EventListener` 可以接收并处理这些事件。
+
+### Lambda 监听器 {#lambda-listeners}
+
+也可以在 `onEnable()` 中调用 `registerEvent()`，通过 Lambda 表达式注册聊天事件监听器。此示例与上面的注解写法任选其一，避免重复处理同一条消息。
+
+```java
+getServer().getPluginManager().registerEvent(
+    cn.nukkit.event.player.PlayerChatEvent.class,
+    event -> {
+        if (event.getMessage().contains("cnm")) {
+            event.setCancelled(true);
+        }
+    },
+    cn.nukkit.event.EventPriority.LOW, true, this
+);
+```
+
+这里的 `true` 对应 `ignoreCancelled`。简写形式 `registerEvent(type, handler, plugin)` 默认使用 `NORMAL` 和 `ignoreCancelled = false`。两种写法都会返回 `Listener`。
 
 ## 结语 \{#conclusion}
 

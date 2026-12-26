@@ -86,15 +86,9 @@ plugins/插件名称/config.yml
 plugins
 ```
 
-### 重载插件 (部分插件支持)
+### 重载插件
 
-```
-reload
-```
-
-:::caution 警告
-频繁使用 `reload` 命令可能导致内存泄漏或其他问题,建议重启服务器。
-:::
+如需刷新单个插件的配置，优先使用插件提供的重载命令。`/reload` 会重载全部插件和服务器配置，需要在 100 tick 内（20 TPS 时约 5 秒）再次执行以确认。更换注册自定义方块的插件后请重启。仅修改资源包时请参阅[重载资源包](../server-config/resourcepacks-encryption.mdx#restart-server)。
 
 ### 卸载插件
 

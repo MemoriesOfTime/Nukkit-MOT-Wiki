@@ -11,7 +11,7 @@ sidebar_position: 1
 运行 Nukkit 服务器需要满足以下基本要求:
 
 - **操作系统**: Windows、Linux 或 macOS
-- **Java**: Nukkit 需要 **Java 21 或更高版本**
+- **Java** 推荐使用 Java 21 或更高版本。服务端 JAR 可以在 Java 17 上运行，[虚拟线程](../server-config/nukkit-mot-yml.mdx#virtual-threads)需要 Java 21+。请同时检查插件的版本要求。从源码构建服务端请使用 JDK 21。
 - **内存**: 至少 1GB RAM (建议 2GB 或更多)
 - **存储空间**: 至少 500MB 可用空间
 

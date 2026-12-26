@@ -27,16 +27,16 @@ gamemode=0
 
 # Game difficulty
 # 0=Peaceful, 1=Easy, 2=Normal, 3=Hard
-difficulty=1
+difficulty=2
 
 # Maximum number of players
-max-players=20
+max-players=50
 
 # Enable whitelist
 white-list=false
 
 # Server description (displayed in server list)
-motd=A Nukkit Server
+motd=Minecraft Server
 ```
 
 ### Modifying Configuration
@@ -46,25 +46,18 @@ motd=A Nukkit Server
 3. Save the file
 4. Restart the server for the configuration to take effect
 
-:::warning Note
-Configuration changes require a server restart to take effect!
+:::note
+`/reload` reads both configuration files again and reloads all plugins. Restart the server after changing the listening address or ports.
 :::
 
-## Detailed Configuration Documentation
+## Configuration files
 
-For complete documentation on `server.properties`, please refer to:
-
-- [server.properties Configuration Guide](../server-config/server-properties.mdx)
-
-## Other Configuration Files
-
-Besides `server.properties`, there are other configuration files:
-
-- `server.properties`: Server configuration
+- [`server.properties`](../server-config/server-properties.mdx) — basic server settings
+- [`nukkit-mot.yml`](../server-config/nukkit-mot-yml.mdx) — networking, performance and worlds
 - `ops.txt`: Administrator list
 - `white-list.txt`: Whitelist
-- `banned-players.txt`: Banned players list
-- `banned-ips.txt`: Banned IP addresses list
+- `banned-players.json`: Banned players list
+- `banned-ips.json`: Banned IP addresses list
 
 ## Common Configuration Recommendations
 

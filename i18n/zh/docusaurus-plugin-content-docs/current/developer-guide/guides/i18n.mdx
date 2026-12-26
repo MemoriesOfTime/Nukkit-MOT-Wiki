@@ -15,6 +15,8 @@ import FolderView from '@site/src/components/FolderView';
 ```java title="ExamplePlugin.java"
 package cn.nukkitmot.exampleplugin;
 
+import cn.nukkit.Server;
+import cn.nukkit.lang.LangCode;
 import cn.nukkit.lang.PluginI18n;
 import cn.nukkit.lang.PluginI18nManager;
 import cn.nukkit.plugin.PluginBase;
@@ -33,6 +35,11 @@ public class ExamplePlugin extends PluginBase {
         initServerLangCode();
     }
     
+    @Override
+    public void onEnable() {
+        getServer().getPluginManager().registerEvents(new EventListener(), this);
+    }
+
     public void initServerLangCode() {
         switch (Server.getInstance().getLanguage().getLang()) {
             case "eng" -> {
@@ -64,8 +71,9 @@ public class ExamplePlugin extends PluginBase {
 ```java title="EventListener.java"
 package cn.nukkitmot.exampleplugin;
 
-import cn.nukkit.Server;
 import cn.nukkit.Player;
+import cn.nukkit.event.EventHandler;
+import cn.nukkit.event.Listener;
 import cn.nukkit.lang.LangCode;
 import cn.nukkit.event.player.PlayerLocallyInitializedEvent;
 
@@ -79,16 +87,16 @@ public class EventListener implements Listener {
         Player player = event.getPlayer();
         LangCode playerLangCode = player.getLanguageCode();
         // 这是获取玩家 LangCode
-        player.sendMessage(I18N.tr(playerLangCode, "exampleplugin.helloworld", playerName));
+        player.sendMessage(I18N.tr(playerLangCode, "exampleplugin.helloworld", player.getName()));
         // 我们还可以获取服务器的 LangCode
-        INSTANCE.getLogger().info(I18N.tr(serverLangCode, "exampleplugin.helloworld", playerName));
+        INSTANCE.getLogger().info(I18N.tr(serverLangCode, "exampleplugin.helloworld", player.getName()));
     }
 }
 ```
 
 ## 添加语言文件至资源 \{#adding-language-files-to-resources}
 
-而后我们需要在 `src/main/resources` 文件夹下新建 `language` 文件夹来存储 **\<[LangCode](#langcode)\>.lang** 语言文件，您的插件开发目录大致如下
+在 `src/main/resources/language/` 下按 [LangCode](#langcode) 创建 UTF-8 编码的 `.lang` 文件，例如 `en_US.lang` 和 `zh_CN.lang`。语言代码区分大小写。
 
 <FolderView
     paths={[

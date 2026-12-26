@@ -48,6 +48,15 @@ if (!server.isLevelLoaded("survival")) {
 Level survival = server.getLevelByName("survival");
 ```
 
+### 安全导入存档 {#import-worlds}
+
+Nukkit-MOT 支持最高至基岩版 1.26.70 的 LevelDB 存档和 Java 版 1.2.1 至 26.4 的 Anvil 存档。服务端根据 `level.dat` 中的 `DataVersion` 区分旧版 `anvil` 和新版 `modernanvil`。
+
+1. 停止源服务器和目标服务器，分别备份原存档及目标服的 `worlds/` 目录，保留一份未经修改的副本。
+2. 将完整存档复制到新目录，例如 `worlds/survival/`。确认 `level.dat` 直接位于该目录下。LevelDB 存档需保留 `db/`，Anvil 存档需保留原有的区域和维度目录结构。
+3. 在测试服上启用 [`load-all-worlds`](../../user-guide/server-config/nukkit-mot-yml.mdx#load-all-worlds) 后启动，或调用 `loadLevel("survival")`。若加载失败，先检查日志和目录层级，不要生成同名世界。
+4. 在副本上检查出生点、地形和容器。确认无误后，如需设为默认世界，请停服并设置 [`level-name=survival`](../../user-guide/server-config/server-properties.mdx#level-name)，重启后再检查一次。
+
 ### 默认世界、额外世界与安全回退
 
 ```java

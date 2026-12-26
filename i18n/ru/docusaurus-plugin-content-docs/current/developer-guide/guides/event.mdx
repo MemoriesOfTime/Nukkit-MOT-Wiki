@@ -12,42 +12,21 @@ sidebar_position: 1
 
 Плагины могут регистрировать слушателей в Nukkit-MOT, чтобы реагировать на возникновение событий.
 
-Объекты событий содержат описание события, а слушатели обычно вызываются до того, как событие произойдёт, что позволяет им отменить событие и предотвратить его фактическое наступление. Если ни один слушатель не отменит событие, оно произойдёт в игре.
+Обработчики одного события вызываются в порядке от `LOWEST` до `MONITOR` в потоке, который вызвал событие. Например, `PlayerAsyncPreLoginEvent` вызывается асинхронно. Изменения состояния игроков и мира выполняйте в основном потоке через [планировщик](scheduler.mdx). Не блокируйте этот поток длительными операциями ввода-вывода.
 
-Выполнение слушателей однопоточное; все слушатели при регистрации в Nukkit-MOT должны указать свой приоритет, после чего Nukkit-MOT упорядочивает слушателей по приоритету и выполняет их по очереди.
-
-:::note
-
-Однопоточность означает, что не следует выполнять длительные операции во время обработки событий, так как это может повлиять на производительность сервера.
-
-:::
-
-Возможно, что событие будет отменено до выполнения слушателя вашего плагина, но обычно это не влияет на выполнение вашего слушателя. Проверить, отменено ли событие, можно с помощью `event.isCancelled()`.
-
-:::warning
-
-Обратите внимание: чем выше приоритет, тем позже выполняется слушатель.
-То есть чем ниже приоритет, тем раньше он выполняется!
-
-:::
+Для отменяемого события `setCancelled(true)` устанавливает признак отмены. Порядок вызова сохраняется. Обработчики с `ignoreCancelled = true` пропускают уже отменённое событие, остальные могут проверить `event.isCancelled()`. Источник события учитывает итоговое состояние перед выполнением действия.
 
 ### Блок-схема \{#flowchart}
-<div style={{textAlign: 'center'}}>
+
 ```mermaid
-graph TD;
-    A([Specific action triggers]) -->|Create Event| B[Create event object, containing all relevant data]
-    B --> D[Order listeners as registered]
-    D --> C[/Execute each listener in order/]
-    C -->|Event cancelled| F[Check if reordering of listeners is needed]
-    F -->|Yes| D
-    F -->|No| Z([Process complete])
-    C -->|Event not cancelled| E[Nukkit performs related actions]
-    E --> Z
-    style A fill:#f9f,stroke:#333,stroke-width:2px,color:black
-    style C fill:#cfc,stroke:#333,stroke-width:2px,color:black
-    style Z fill:#ccf,stroke:#333,stroke-width:2px,color:black
+flowchart TD
+    A["Вызов события"] --> B{"Есть следующий обработчик по приоритету?"}
+    B -->|Да| C{"Событие отменено и включён ignoreCancelled?"}
+    C -->|Да| B
+    C -->|Нет| D["Вызвать обработчик"]
+    D --> B
+    B -->|Нет| E["Вернуться к источнику события"]
 ```
-</div>
 
 ## Слушатели событий \{#event-listeners}
 
@@ -158,6 +137,10 @@ public enum EventPriority {
 Слушатели событий должны быть зарегистрированы при запуске плагина, чтобы иметь возможность реагировать на события. Это можно сделать в методе `onEnable` плагина:
 
 ```java title="ExamplePlugin.java"
+package cn.nukkitmot.exampleplugin;
+
+import cn.nukkit.plugin.PluginBase;
+
 public class ExamplePlugin extends PluginBase {
     @Override
     public void onEnable() {
@@ -170,6 +153,24 @@ public class ExamplePlugin extends PluginBase {
 ```
 
 В этом методе мы создаём экземпляр `EventListener` и регистрируем его через менеджер плагинов. Это гарантирует, что при возникновении соответствующих событий наш `EventListener` сможет получать и обрабатывать их.
+
+### Обработчики с лямбдами {#lambda-listeners}
+
+В `onEnable()` можно зарегистрировать обработчик чата через `registerEvent()` с лямбда-выражением. Выберите этот вариант или обработчик с аннотацией выше, чтобы не обрабатывать одно сообщение дважды.
+
+```java
+getServer().getPluginManager().registerEvent(
+    cn.nukkit.event.player.PlayerChatEvent.class,
+    event -> {
+        if (event.getMessage().contains("cnm")) {
+            event.setCancelled(true);
+        }
+    },
+    cn.nukkit.event.EventPriority.LOW, true, this
+);
+```
+
+Аргумент `true` задаёт `ignoreCancelled`. Короткая форма `registerEvent(type, handler, plugin)` использует `NORMAL` и `ignoreCancelled = false`. Обе возвращают `Listener`.
 
 ## Заключение \{#conclusion}
 

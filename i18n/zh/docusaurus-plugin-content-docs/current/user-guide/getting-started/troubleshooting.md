@@ -21,7 +21,7 @@ java -version
 ```
 
 **解决方案:**
-- 确保已安装 Java 21 或更高版本
+- 服务端本身面向 Java 17，使用虚拟线程需要 Java 21+。请检查插件是否要求更新的 JVM。
 - 参考 [准备工作](preparation.md) 章节重新安装 Java
 
 #### 2. JAR 文件名不匹配
@@ -35,7 +35,7 @@ java -version
 #### 3. JAR 文件损坏
 
 **检查方法:**
-- 查看文件大小是否异常 (正常约 10-20 MB)
+- 完整版 JAR 比 Lite 版大得多。从 GitHub 下载时，请按同次发布的记录[校验 SHA-256](installation.md#verify-download)。
 
 **解决方案:**
 - 重新下载 Nukkit-MOT
@@ -72,20 +72,23 @@ CheckNetIsolation LoopbackExempt -a -n="Microsoft.MinecraftUWP_8wekyb3d8bbwe"
 局域网或公网玩家无法连接。
 
 **解决方案:**
+默认配置下，主机防火墙、路由器和云安全组都要放行 TCP（NetherNet 信令）和 UDP（媒体与 RakNet）。基岩版 1.26.60+ 必须使用 NetherNet。如修改过端口，请核对[媒体端口映射](../server-config/server-properties.mdx#server-udp-ports)。
 
 **Windows 防火墙:**
 1. 打开 "Windows Defender 防火墙"
 2. 点击 "高级设置"
-3. 新建入站规则,允许 **UDP 端口 19132**
+3. 为 19132 端口分别创建 **TCP** 和 **UDP** 入站规则。
 
 **Linux (ufw):**
 ```bash
 sudo ufw allow 19132/udp
+sudo ufw allow 19132/tcp
 ```
 
 **Linux (iptables):**
 ```bash
 sudo iptables -A INPUT -p udp --dport 19132 -j ACCEPT
+sudo iptables -A INPUT -p tcp --dport 19132 -j ACCEPT
 ```
 
 ### 端口被占用

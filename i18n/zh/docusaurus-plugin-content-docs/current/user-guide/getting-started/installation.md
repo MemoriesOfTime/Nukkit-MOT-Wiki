@@ -12,6 +12,7 @@ sidebar_position: 2
 
 - [Jenkins CI](https://motci.cn/job/Nukkit-MOT/job/master/lastSuccessfulBuild/artifact/target/Nukkit-MOT-SNAPSHOT.jar) - 国内访问较快
 - [GitHub Actions](https://github.com/MemoriesOfTime/Nukkit-MOT/actions/workflows/maven.yml?query=branch%3Amaster) - 官方构建
+- [GitHub Releases](https://github.com/MemoriesOfTime/Nukkit-MOT/releases/tag/snapshot) 提供两种 JAR 和 `SHA256SUMS`，随 `master` 推送同步更新。
 
 CI 构建提供两种 jar,运行的是同一个服务端:
 
@@ -25,6 +26,14 @@ CI 构建提供两种 jar,运行的是同一个服务端:
 :::info 说明
 建议从 Jenkins CI 下载,访问速度更快且更稳定。
 :::
+
+### 校验 GitHub 下载的文件 {#verify-download}
+
+从同一次构建中下载 JAR 和 `SHA256SUMS`。在下载目录中选择对应系统的命令，使用 Lite 版时替换文件名。将结果与 `SHA256SUMS` 中同名文件的记录比对。如果不一致，请重新下载两份文件再启动。
+
+- Windows PowerShell — `Get-FileHash .\Nukkit-MOT-SNAPSHOT.jar -Algorithm SHA256`
+- Linux — `sha256sum Nukkit-MOT-SNAPSHOT.jar`
+- macOS — `shasum -a 256 Nukkit-MOT-SNAPSHOT.jar`
 
 ## 设置服务器
 
@@ -103,27 +112,9 @@ stop
 
 等待服务器完全关闭后,就可以进行配置了。
 
-## 可选：Bin 数据文件
+## 自定义方块调色板
 
-如果你计划使用带有**自定义方块**功能的插件，需要下载 Bin 数据文件：
-
-1. 从 [Bin_Data 仓库](https://github.com/MemoriesOfTime/Bin_Data) 下载
-2. 将 `bin` 文件夹放置到服务器根目录
-
-你的服务器目录结构应该如下：
-```
-NukkitServer/
-├── bin/                          ← 自定义方块必需
-│   ├── vanilla_palette_xxx.nbt
-│   └── ...
-├── plugins/
-├── worlds/
-└── Nukkit-MOT-SNAPSHOT.jar
-```
-
-:::tip
-如果你不使用任何需要自定义方块的插件，可以跳过此步骤。
-:::
+服务端默认会将缺失或损坏的原版调色板下载到 `bin/`，并校验 SHA-256。离线使用自定义方块、下载失败或关闭[自动下载](../server-config/nukkit-mot-yml.mdx#auto-download-vanilla-palette)时，请在启动前将 [palettes.zip](https://github.com/MemoriesOfTime/Bin_Data) 中的 `.nbt` 文件直接解压到 `bin/`。保留已有的 `bin/custom_block_ids.json`。
 
 ## 可选：使用 Docker 运行
 
@@ -139,8 +130,7 @@ docker run -d --name nukkit-mot \
   memoriesoftime/nukkit-mot:latest
 ```
 
-- `:latest` 和 `:<短SHA>` 是基于 master 分支构建的开发快照。
-- `:1.26.30-R1` 这种 tag 是与 Maven Central 对应的稳定发布版。
+- `:latest`（Java 21）和 `:java25` 随 `master` 更新。要固定构建，请使用镜像摘要，如 `memoriesoftime/nukkit-mot@sha256:…`。
 - 所有 worlds、plugins、players、`server.properties` 都存放在 `/data` 卷下。
 
 ## 下一步

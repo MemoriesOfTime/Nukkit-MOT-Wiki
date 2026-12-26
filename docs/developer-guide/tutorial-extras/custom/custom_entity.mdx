@@ -86,8 +86,11 @@ public class MarkerEntity extends Entity implements CustomEntity {
 ### Register the Entity in the Plugin \{#register-entity-in-plugin}
 
 ```java title="ExamplePlugin.java"
+package cn.nukkitmot.exampleplugin;
+
 import cn.nukkit.entity.custom.EntityManager;
-import cn.powernukkitx.replaynk.entity.MarkerEntity;
+import cn.nukkit.plugin.PluginBase;
+import cn.nukkitmot.exampleplugin.custom.entity.MarkerEntity;
 
 public class ExamplePlugin extends PluginBase {
     @Override

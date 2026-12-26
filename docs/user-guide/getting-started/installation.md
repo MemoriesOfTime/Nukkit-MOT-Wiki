@@ -12,6 +12,7 @@ You can obtain the latest version of Nukkit-MOT from the following sources:
 
 - [Jenkins CI](https://motci.cn/job/Nukkit-MOT/job/master/lastSuccessfulBuild/artifact/target/Nukkit-MOT-SNAPSHOT.jar) - Faster access in China
 - [GitHub Actions](https://github.com/MemoriesOfTime/Nukkit-MOT/actions/workflows/maven.yml?query=branch%3Amaster) - Official builds
+- [GitHub Releases](https://github.com/MemoriesOfTime/Nukkit-MOT/releases/tag/snapshot) — both JARs and `SHA256SUMS`, updated together on pushes to `master`.
 
 CI builds ship two flavors of the jar, both running the same server:
 
@@ -25,6 +26,14 @@ Not sure which one to pick? Use the full `Nukkit-MOT-SNAPSHOT.jar`.
 :::info Note
 It's recommended to download from Jenkins CI for faster and more stable access.
 :::
+
+### Verify a GitHub download {#verify-download}
+
+Download `SHA256SUMS` from the same build as your JAR. Run one command below in the download folder, substituting the Lite filename if needed. Compare the result with the line for that filename. If it differs, download both files again before starting.
+
+- Windows PowerShell — `Get-FileHash .\Nukkit-MOT-SNAPSHOT.jar -Algorithm SHA256`
+- Linux — `sha256sum Nukkit-MOT-SNAPSHOT.jar`
+- macOS — `shasum -a 256 Nukkit-MOT-SNAPSHOT.jar`
 
 ## Server Setup
 
@@ -103,27 +112,9 @@ stop
 
 Wait for the server to completely shut down, then you can proceed with configuration.
 
-## Optional: Bin Data Files
+## Custom block palettes
 
-If you plan to use plugins with **custom blocks** feature, you need to download the Bin data files:
-
-1. Download from [Bin_Data Repository](https://github.com/MemoriesOfTime/Bin_Data)
-2. Place the `bin` folder in your server root directory
-
-Your server directory should look like:
-```
-NukkitServer/
-├── bin/                          ← Required for custom blocks
-│   ├── vanilla_palette_xxx.nbt
-│   └── ...
-├── plugins/
-├── worlds/
-└── Nukkit-MOT-SNAPSHOT.jar
-```
-
-:::tip
-If you're not using any plugins that require custom blocks, you can skip this step.
-:::
+By default, the server downloads missing or damaged vanilla palettes to `bin/` and checks their SHA-256 hashes. If you use custom blocks offline, downloads fail, or you disable [automatic downloads](../server-config/nukkit-mot-yml.mdx#auto-download-vanilla-palette), extract the `.nbt` files from [palettes.zip](https://github.com/MemoriesOfTime/Bin_Data) directly into `bin/` before starting. Keep any existing `bin/custom_block_ids.json`.
 
 ## Optional: Run with Docker
 
@@ -139,8 +130,7 @@ docker run -d --name nukkit-mot \
   memoriesoftime/nukkit-mot:latest
 ```
 
-- `:latest` and `:<short-sha>` are development snapshots built from the master branch.
-- `:1.26.30-R1` style tags are stable releases mirroring Maven Central.
+- `:latest` (Java 21) and `:java25` track `master`. To pin a build, use its digest, e.g. `memoriesoftime/nukkit-mot@sha256:…`.
 - All worlds, plugins, players and `server.properties` live under the `/data` volume.
 
 ## Next Steps

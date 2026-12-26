@@ -204,7 +204,7 @@ network-settings:
 
 启用期间，信令通过 TCP 复用 `server-port`，媒体默认与其共用 UDP 侧（由 RakNet socket 进程内中继——如需独立端口可通过 [`server-udp-ports`](server-properties.mdx#server-udp-ports) 钉住，如 `19134`；设为 `0` 则改回系统自动分配）
 
-设为 `false` 则只运行 RakNet——TCP 信令端点与媒体端口随之消失，其他一切不变
+设为 `enabled: false` 后只保留 RakNet。**基岩版 1.26.60 及以上客户端已移除 RakNet，关闭 NetherNet 后将无法连接。** 如需支持这些客户端，请保持启用，修改监听设置后重启服务端。
 
 #### `ice-servers`
 | 数据类型    | 默认值 |
@@ -839,17 +839,19 @@ Boss 生物（末影龙、凋灵）和进入求爱状态的生物（如繁殖过
 
 自定义世界配置。每个条目定义一个世界及其生成器、种子和生成器设置。
 
-示例：
+替换已有 `world-settings` 下的 `worlds: {}`。将 `worlds` 单独放在文件顶层不会生效。已有存档会直接加载，生成器和种子只在新建世界时使用，`seed: 0` 表示随机种子。
+
 ```yaml
-worlds:
-  my_world:
-    generator: normal
-    seed: 12345
-    generator-settings: ""
-  my_flat_world:
-    generator: flat
-    seed: 0
-    generator-settings: ""
+world-settings:
+  worlds:
+    my_world:
+      generator: normal
+      seed: 12345
+      generator-settings: ""
+    my_flat_world:
+      generator: flat
+      seed: 0
+      generator-settings: ""
 ```
 
 每个世界条目支持：
@@ -1103,13 +1105,6 @@ Hastebin 令牌，方便生成 debug 链接
 | Boolean | on  |
 
 启用铁砧
-
-### `vanilla-bossbars`
-| 数据类型    | 默认值 |
-|---------|-----|
-| Boolean | off |
-
-显示凋零和末影龙的Boss血条（实验性）
 
 ### `use-client-spectator`
 | 数据类型    | 默认值 |

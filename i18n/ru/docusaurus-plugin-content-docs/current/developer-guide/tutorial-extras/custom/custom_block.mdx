@@ -12,7 +12,7 @@ import FolderView from '@site/src/components/FolderView';
 
 Кастомные блоки опираются на ванильные палитры блоков (`vanilla_palette_*.nbt`) в папке `bin/` каталога сервера: по одному файлу на каждую поддерживаемую версию протокола клиента, плюс варианты `vanilla_palette_netease_*.nbt` для клиентов NetEase. **Nukkit-MOT скачивает их сам при запуске — вручную ничего класть не нужно.**
 
-При каждом запуске сервер проверяет папку `bin/` и докачивает только отсутствующие или повреждённые файлы с официального зеркала `https://bin-data.nkmot.com/` (источник — [MemoriesOfTime/Bin_Data](https://github.com/MemoriesOfTime/Bin_Data)). Уже имеющиеся файлы повторно не скачиваются. При первом запуске (и первом запуске после крупного обновления игры) файлы действительно скачиваются, из-за чего старт занимает на несколько секунд дольше.
+При запуске сервер одновременно запрашивает список файлов у глобального зеркала `https://bin-data.nkmot.com/` и китайского `https://bin-data.nukkit-mot.com/`. Выбирается первое зеркало с корректным ответом. Сервер загружает только отсутствующие или повреждённые файлы и проверяет SHA-256.
 
 После первой загрузки структура каталога выглядит так, и трогать её больше не нужно:
 
@@ -69,7 +69,8 @@ sequenceDiagram
     Plugin->>CustomBlockDefinition: Use builder to set properties
     CustomBlockDefinition->>CustomBlockDefinition: Configure texture, breakTime, etc.
     CustomBlockDefinition-->>Plugin: Return CustomBlockDefinition
-    Plugin->>CustomBlockManager: registerCustomBlock(identifier, id, definition, factory)
+    Plugin->>CustomBlockManager: registerCustomBlock(identifier, definition, factory)
+    CustomBlockManager-->>Plugin: int blockId
 ```
 
 ### Создание нового класса блока \{#create-new-block-class}
@@ -80,14 +81,14 @@ sequenceDiagram
 package cn.nukkitmot.exampleplugin.custom.block;
 
 import cn.nukkit.block.custom.container.CustomBlock;
+import cn.nukkit.item.ItemTool;
 
 public class MyCustomStone extends CustomBlock {
     // highlight-start
     public static final String IDENTIFIER = "myplugin:custom_stone";
-    public static final int BLOCK_ID = 10001; // Must be >= 10000
 
     public MyCustomStone() {
-        super(IDENTIFIER, BLOCK_ID);
+        super(IDENTIFIER);
     }
 
     @Override
@@ -127,9 +128,13 @@ Nukkit-MOT предоставляет два базовых класса для 
 Зарегистрируйте блок в методе `onEnable` вашего плагина:
 
 ```java title="ExamplePlugin.java"
-import cn.nukkit.block.custom.CustomBlockManager;
+package cn.nukkitmot.exampleplugin;
+
 import cn.nukkit.block.custom.CustomBlockDefinition;
+import cn.nukkit.block.custom.CustomBlockManager;
 import cn.nukkit.math.Vector3f;
+import cn.nukkit.network.protocol.types.inventory.creative.CreativeItemCategory;
+import cn.nukkit.plugin.PluginBase;
 import cn.nukkitmot.exampleplugin.custom.block.MyCustomStone;
 
 public class ExamplePlugin extends PluginBase {
@@ -138,7 +143,6 @@ public class ExamplePlugin extends PluginBase {
         // highlight-start
         CustomBlockManager.get().registerCustomBlock(
             MyCustomStone.IDENTIFIER,
-            MyCustomStone.BLOCK_ID,
             CustomBlockDefinition.builder(new MyCustomStone())
                 .name("Custom Stone")
                 .texture("custom_stone")
@@ -160,9 +164,10 @@ public class ExamplePlugin extends PluginBase {
 Ваш плагин **должен** быть настроен с `load: STARTUP` в `plugin.yml`:
 
 ```yaml title="plugin.yml"
-name: MyPlugin
-main: cn.example.MyPlugin
-version: 1.0.0
+name: ExamplePlugin
+main: cn.nukkitmot.exampleplugin.ExamplePlugin
+version: "1.0.0"
+api: ["1.0.0"]
 # highlight-next-line
 load: STARTUP
 ```
@@ -179,8 +184,9 @@ load: STARTUP
 
 :::warning Другие замечания
 
-1. Идентификаторы кастомных блоков должны быть >= 10000 (`CustomBlockManager.LOWEST_CUSTOM_BLOCK_ID`)
+1. Используйте перегрузку без числового ID. Она возвращает выделенный ID, а сервер сохраняет соответствия в `bin/custom_block_ids.json`. Копируйте этот файл вместе с мирами. Перегрузки с явным ID устарели. Перед миграцией мира с фиксированными ID проверьте соответствия на копии.
 2. Идентификатор должен соответствовать формату `namespace:block_name`
+3. Сообщение `Rebinding custom block definition IDs` означает, что сервер заменил ID в определении блока на выделенный. Проверьте файл соответствий, прежде чем менять ID.
 
 :::
 
@@ -255,8 +261,7 @@ import cn.nukkit.block.custom.container.data.Materials;
 .materials(Materials.builder()
     .up(Materials.RenderMethod.OPAQUE, "grass_top")
     .down(Materials.RenderMethod.OPAQUE, "dirt")
-    .any(Materials.RenderMethod.OPAQUE, "grass_side")
-    .build())
+    .any(Materials.RenderMethod.OPAQUE, "grass_side"))
 ```
 
 **Варианты RenderMethod:**
@@ -280,7 +285,6 @@ import cn.nukkit.block.custom.properties.BooleanBlockProperty;
 public class MyLamp extends CustomBlockMeta {
     // highlight-start
     public static final String IDENTIFIER = "myplugin:my_lamp";
-    public static final int BLOCK_ID = 10002;
 
     // Define the property
     public static final BooleanBlockProperty LIT =
@@ -294,7 +298,7 @@ public class MyLamp extends CustomBlockMeta {
     }
 
     public MyLamp(int meta) {
-        super(IDENTIFIER, BLOCK_ID, PROPERTIES, meta);
+        super(IDENTIFIER, PROPERTIES, meta);
     }
 
     // Getter and setter for the property
@@ -316,10 +320,18 @@ public class MyLamp extends CustomBlockMeta {
 
 ### Регистрация блока со свойствами \{#register-block-with-properties}
 
+Добавьте эти импорты в `ExamplePlugin.java` и зарегистрируйте лампу в том же `onEnable()`, что и камень. Определите обе текстуры лампы в пакете ресурсов.
+
+```java
+import cn.nukkit.block.custom.container.data.Component;
+import cn.nukkit.block.custom.container.data.Materials;
+import cn.nukkit.block.custom.container.data.Permutation;
+import cn.nukkitmot.exampleplugin.custom.block.MyLamp;
+```
+
 ```java title="ExamplePlugin.java"
 CustomBlockManager.get().registerCustomBlock(
     MyLamp.IDENTIFIER,
-    MyLamp.BLOCK_ID,
     MyLamp.PROPERTIES,
     CustomBlockDefinition.builder(new MyLamp())
         .name("My Lamp")
@@ -327,7 +339,10 @@ CustomBlockManager.get().registerCustomBlock(
         .breakTime(0.3)
         // Use permutations for different states
         .permutation(new Permutation(
-            Materials.builder().any(Materials.RenderMethod.OPAQUE, "my_lamp_on").build(),
+            Component.builder()
+                .materialInstances(Materials.builder().any(Materials.RenderMethod.OPAQUE, "my_lamp_on"))
+                .lightEmission(15)
+                .build(),
             "query.block_property('myplugin:lit') == 1"
         ))
         .build(),
@@ -375,27 +390,7 @@ EnumBlockProperty<FacingDirection> facing = new EnumBlockProperty<>(
 
 ### Перестановки (условный рендеринг) \{#permutations}
 
-Перестановки позволяют использовать разный рендеринг в зависимости от свойств блока:
-
-```java
-import cn.nukkit.block.custom.container.data.Permutation;
-
-CustomBlockDefinition.builder(new MyBlock())
-    // Default state
-    .texture("my_block_default")
-    // When property is true, use different texture
-    .permutation(new Permutation(
-        Materials.builder().any(Materials.RenderMethod.OPAQUE, "my_block_active").build(),
-        "query.block_property('myplugin:active') == 1"
-    ))
-    // Multiple permutations
-    .permutations(
-        new Permutation(geometry1, "query.block_property('myplugin:state') == 0"),
-        new Permutation(geometry2, "query.block_property('myplugin:state') == 1"),
-        new Permutation(geometry3, "query.block_property('myplugin:state') == 2")
-    )
-    .build()
-```
+Конструктор `Permutation` принимает `Component` и условие. У выключенной лампы выше используется стандартная текстура, у включённой меняется материал. Для смены модели можно передать `Component.builder().geometry(new Geometry("geometry.lamp_on")).build()`. Метод `.permutation(...)` добавляет правило, а `.permutations(...)` заменяет весь список.
 
 ## Создание пакета ресурсов \{#creating-resource-pack}
 

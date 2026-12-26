@@ -28,7 +28,9 @@ DDUI (сокращение от Data-Driven UI) — реактивная сис�
 - Обновления хранилища данных от клиента обрабатываются начиная с протокола `v1_21_130_28` и выше.
 - Пакеты очистки при закрытии экрана обрабатываются начиная с протокола `v1_26_10` и выше.
 
-Это означает, что DDUI предназначен для поддержки современных протоколов Bedrock. Если вы ориентируетесь на более старые диапазоны протоколов, проверьте точное поведение, прежде чем полагаться на реактивные обратные вызовы.
+Для протоколов ниже `v1_26_0` метод `DataDrivenScreen.show()` сразу возвращает управление, даже если сервер умеет читать некоторые более ранние пакеты. Предлагайте таким игрокам [обычные формы](form.mdx). При замене открытого экрана новый появится через 20 тиков.
+
+Для клиентов Bedrock 1.26.70 и новее сервер определяет именованные переменные и ведёт отдельный счётчик обновлений каждой переменной. Используйте `Observable` в плагине и проверяйте передачу изменений в обоих направлениях.
 
 ## Основные концепции
 
@@ -198,19 +200,32 @@ package cn.nukkitmot.exampleplugin.form;
 
 import cn.nukkit.Player;
 import cn.nukkit.ddui.MessageBox;
+import cn.nukkit.form.window.FormWindowModal;
+import cn.nukkit.network.protocol.ProtocolInfo;
 
 public final class DemoDDUIMessageBox {
     public static void open(Player player) {
-        MessageBox box = new MessageBox("Delete World")
-                .body("This action cannot be undone.")
-                .button1("Confirm", "Delete the selected world", p -> {
-                    p.sendMessage("World deleted.");
-                })
-                .button2("Cancel", p -> {
-                    p.sendMessage("Operation cancelled.");
-                });
+        String title = "Удалить мир";
+        String body = "Действие нельзя отменить.";
+        String confirm = "Подтвердить";
+        String cancel = "Отмена";
 
-        box.show(player);
+        if (player.protocol < ProtocolInfo.v1_26_0) {
+            FormWindowModal form = new FormWindowModal(title, body, confirm, cancel);
+            form.addHandler((p, id) -> {
+                if (form.wasClosed()) return;
+                p.sendMessage(form.getResponse().getClickedButtonId() == 0
+                        ? "Подтверждено." : "Действие отменено.");
+            });
+            player.showFormWindow(form);
+            return;
+        }
+
+        new MessageBox(title)
+                .body(body)
+                .button1(confirm, "Удалить выбранный мир", p -> p.sendMessage("Подтверждено."))
+                .button2(cancel, p -> p.sendMessage("Действие отменено."))
+                .show(player);
     }
 }
 ```

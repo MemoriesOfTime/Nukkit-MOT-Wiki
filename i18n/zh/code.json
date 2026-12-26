@@ -3,6 +3,9 @@
     "message": "🌐 下载",
     "description": "The homepage message to ask the user to download nukkit-mot"
   },
+  "homepage.download.github": {
+    "message": "GitHub 下载与 SHA256SUMS"
+  },
   "homepage.download.fullTitle": {
     "message": "标准版",
     "description": "Download menu: full jar title"
@@ -755,7 +758,10 @@
     "description": "View repository on GitHub button"
   },
   "activity.stat.latestVersion": {
-    "message": "最新版本"
+    "message": "最新发布标签"
+  },
+  "activity.versions.snapshot": {
+    "message": "下载最新构建"
   },
   "activity.stat.commits30d": {
     "message": "近 30 天提交"

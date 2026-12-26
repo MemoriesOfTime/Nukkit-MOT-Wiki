@@ -179,7 +179,10 @@ export default function ActivityPage(): React.ReactElement {
   const [visibleCount, setVisibleCount] = useState(COMMIT_PAGE_SIZE);
 
   const commits = data?.commits ?? [];
-  const tags = data?.tags ?? [];
+  // The rolling snapshot tag stays on its first commit even when its assets change.
+  const releases = (data?.tags ?? [])
+    .filter(({name}) => /^\d+\.\d+\.\d+-R\d+(?:\.\d+)?$/.test(name))
+    .sort((a, b) => b.name.localeCompare(a.name, 'en', {numeric: true}));
   const repo = data?.repo ?? null;
 
   // 30 天窗口锚定在构建时的采集时间上，保证 SSR 与客户端结果完全一致；
@@ -293,9 +296,9 @@ export default function ActivityPage(): React.ReactElement {
             <>
               <section className={styles.statsGrid} aria-label="Statistics">
                 <StatCard
-                  value={tags[0]?.name ?? '—'}
+                  value={releases[0]?.name ?? '—'}
                   labelId="activity.stat.latestVersion"
-                  labelText="Latest version"
+                  labelText="Latest release tag"
                 />
                 <StatCard
                   value={String(recentCommits.length)}
@@ -325,26 +328,29 @@ export default function ActivityPage(): React.ReactElement {
 
               <AdSlot />
 
-              {tags.length > 0 && (
-                <section className={styles.section}>
-                  <Heading as="h2" className={styles.sectionTitle}>
-                    <Translate id="activity.versions.title" description="Version tags section title">
-                      Version tags
-                    </Translate>
-                  </Heading>
-                  <div className={styles.chipsRow}>
-                    {tags.map((tag) => (
-                      <Link
-                        key={tag.name}
-                        className={styles.chip}
-                        href={tag.commitHtmlUrl}
-                        title={tag.commitSha.slice(0, 7)}>
-                        {tag.name}
-                      </Link>
-                    ))}
-                  </div>
-                </section>
-              )}
+              <section className={styles.section}>
+                <Heading as="h2" className={styles.sectionTitle}>
+                  <Translate id="activity.versions.title" description="Version tags section title">
+                    Version tags
+                  </Translate>
+                </Heading>
+                <div className={styles.chipsRow}>
+                  {releases.map((tag) => (
+                    <Link
+                      key={tag.name}
+                      className={styles.chip}
+                      href={tag.commitHtmlUrl}
+                      title={tag.commitSha.slice(0, 7)}>
+                      {tag.name}
+                    </Link>
+                  ))}
+                  <Link
+                    className={styles.chip}
+                    href="https://github.com/MemoriesOfTime/Nukkit-MOT/releases/tag/snapshot">
+                    <Translate id="activity.versions.snapshot">Download latest build</Translate>
+                  </Link>
+                </div>
+              </section>
 
               <section className={styles.section}>
                 <Heading as="h2" className={styles.sectionTitle}>

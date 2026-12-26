@@ -12,42 +12,21 @@ Events describe actions such as player logins, player departures, and message tr
 
 Plugins can register listeners with Nukkit-MOT to react when events occur.
 
-Event objects contain a description of the event, and listeners are usually called before the event takes place, allowing them to cancel the event to prevent it from actually occurring. If no listeners cancel the event, it will occur within the game.
+For each event, Nukkit-MOT calls listeners in priority order from `LOWEST` to `MONITOR` on the thread that fired the event. For example, `PlayerAsyncPreLoginEvent` runs asynchronously. Schedule changes to players or worlds on the [main thread](scheduler.mdx) and avoid blocking it with I/O.
 
-Listener execution is single-threaded; all listeners must provide their priority when registering with Nukkit-MOT, which then orders the listeners by priority and executes them in sequence.
-
-:::note
-
-Single-threading means you should not perform time-consuming operations during events, as this can affect server performance.
-
-:::
-
-It's possible that an event may be cancelled before your plugin's listener executes, but generally, this does not affect the execution of your listener. You can check if an event is cancelled with `event.isCancelled()`.
-
-:::warning
-
-Note that the higher the priority, the later the listener executes.
-That is, the lower the priority, the sooner it executes!
-
-:::
+For a cancellable event, `setCancelled(true)` marks the event as cancelled. Dispatch continues in the same order. Listeners with `ignoreCancelled = true` skip an already cancelled event. Others can inspect `event.isCancelled()`. The caller checks the final result before performing the action.
 
 ### Flowchart \{#flowchart}
-<div style={{textAlign: 'center'}}>
+
 ```mermaid
-graph TD;
-    A([Specific action triggers]) -->|Create Event| B[Create event object, containing all relevant data]
-    B --> D[Order listeners as registered]
-    D --> C[/Execute each listener in order/]
-    C -->|Event cancelled| F[Check if reordering of listeners is needed]
-    F -->|Yes| D
-    F -->|No| Z([Process complete])
-    C -->|Event not cancelled| E[Nukkit performs related actions]
-    E --> Z
-    style A fill:#f9f,stroke:#333,stroke-width:2px,color:black
-    style C fill:#cfc,stroke:#333,stroke-width:2px,color:black
-    style Z fill:#ccf,stroke:#333,stroke-width:2px,color:black
+flowchart TD
+    A["Dispatch event"] --> B{"Another listener in priority order?"}
+    B -->|Yes| C{"Cancelled and ignoreCancelled enabled?"}
+    C -->|Yes| B
+    C -->|No| D["Call this listener"]
+    D --> B
+    B -->|No| E["Return to caller"]
 ```
-</div>
 
 ## Event Listeners \{#event-listeners}
 
@@ -158,6 +137,10 @@ public enum EventPriority {
 Event listeners must be registered during plugin startup to ensure they can respond to events. This can be done through the plugin’s `onEnable` method:
 
 ```java title="ExamplePlugin.java"
+package cn.nukkitmot.exampleplugin;
+
+import cn.nukkit.plugin.PluginBase;
+
 public class ExamplePlugin extends PluginBase {
     @Override
     public void onEnable() {
@@ -170,6 +153,24 @@ public class ExamplePlugin extends PluginBase {
 ```
 
 In this method, we create an instance of `EventListener` and register it through the plugin manager. This ensures that whenever relevant events occur, our `EventListener` can receive and process these events.
+
+### Lambda listeners {#lambda-listeners}
+
+You can also register a chat listener in `onEnable()` with `registerEvent()` and a lambda. Choose either this example or the annotated listener above to avoid handling the same message twice.
+
+```java
+getServer().getPluginManager().registerEvent(
+    cn.nukkit.event.player.PlayerChatEvent.class,
+    event -> {
+        if (event.getMessage().contains("cnm")) {
+            event.setCancelled(true);
+        }
+    },
+    cn.nukkit.event.EventPriority.LOW, true, this
+);
+```
+
+The `true` argument sets `ignoreCancelled`. The shorter overload `registerEvent(type, handler, plugin)` uses `NORMAL` and `ignoreCancelled = false`. Both return a `Listener`.
 
 ## Conclusion \{#conclusion}
 

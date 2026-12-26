@@ -61,7 +61,7 @@ CheckNetIsolation LoopbackExempt -a -n="Microsoft.MinecraftUWP_8wekyb3d8bbwe"
 
 2. **配置防火墙**
    - 确保防火墙允许 **UDP 19132** 端口的入站连接
-   - 同时放行 **TCP 19132** 端口供 [NetherNet](../server-config/nukkit-mot-yml.mdx) 使用——基岩版 1.26.50 起客户端默认的 WebRTC 传输
+   - 同时放行 **TCP 19132** 供 [NetherNet 信令](../server-config/nukkit-mot-yml.mdx#network-settings-nethernet)使用。基岩版 1.26.50 起默认使用 NetherNet，1.26.60 及以上客户端已移除 RakNet，只能通过 NetherNet 连接。
    - NetherNet 媒体流量（WebRTC 游戏数据）默认与 RakNet 共用 **UDP 19132** 端口——无需额外放行；钉住了独立媒体端口的话见 [`server-udp-ports`](../server-config/server-properties.mdx#server-udp-ports)
    - 云服务器需要在安全组中开放端口
 

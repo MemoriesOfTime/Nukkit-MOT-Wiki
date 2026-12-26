@@ -66,7 +66,7 @@ Nukkit-MOT 仅负责向客户端传递密钥，不参与实际的加密/解密�
 :::
 
 ## 🔑 配置加密密钥 \{#configure-key}
-加密密钥在服务端 `resource_packs` 文件夹中的 `packs.yml` 文件里配置（旧的 `<包名>.mcpack.key` 同名文件已不再被读取）。该文件会在首次启动时自动生成，以资源包 UUID 为键，UUID 可在资源包 `manifest.json` 的 `header.uuid` 中找到。
+在 `resource_packs/packs.yml` 中配置加密密钥。服务端会在首次启动时自动生成此文件。每个条目以资源包的 UUID 为键，可在资源包 `manifest.json` 的 `header.uuid` 中找到。
 
 <FolderView
   paths={[
@@ -88,11 +88,15 @@ Nukkit-MOT 仅负责向客户端传递密钥，不参与实际的加密/解密�
 - `priority`（可选）：该资源包在资源包栈中的位置（整数，默认 `0`）。优先级高的资源包位于栈的上层，会覆盖下层资源包定义的同名内容；优先级相同的资源包保持原有加载顺序（按文件名排列）
 
 :::tip 网易版资源包
-文件名包含 `netease` 的资源包仅会发送给使用网易版客户端的玩家
+只向网易客户端发送时，文件名需包含 `.netease.`（如 `demo.netease.mcpack`），或将目录名以 `.netease` 结尾。匹配不区分大小写，`demo_netease.mcpack` 不符合规则。
 :::
 
-## 🔄 重启服务端 \{#restart-server}
-修改配置后必须重启服务器才能使加密生效（Nukkit-MOT 仅在启动时加载资源包配置）
+## 应用资源包变更 {#restart-server}
+
+- **磁盘上的包**　执行 `/reloadpack`（需要 `nukkit.command.reloadpack` 权限）可重新扫描 `resource_packs/` 和 `behaviour_packs/`，并重新应用 `resource_packs/packs.yml` 中的密钥、CDN 地址和优先级。请检查控制台输出的包数量和警告。
+- **插件内置包**　`/reloadpack` 会保留已加载的插件包实例。要读取插件 JAR 中的新内容，请重启服务器或执行 `/reload`。该命令会重载全部插件。
+
+已在线的玩家需要重新连接才能收到更新的包。
 
 ## ❓ 常见问题解答 \{#faq}
 | 问题 | 解答 |

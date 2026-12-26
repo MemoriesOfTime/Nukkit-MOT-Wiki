@@ -21,7 +21,7 @@ java -version
 ```
 
 **Solution:**
-- Ensure Java 21 or higher is installed
+- Use Java 21+ for virtual threads. The server itself targets Java 17. Check whether a plugin requires a newer JVM.
 - Refer to the [Preparation](preparation.md) section to reinstall Java
 
 #### 2. JAR Filename Mismatch
@@ -35,7 +35,7 @@ java -version
 #### 3. Corrupted JAR File
 
 **Check Method:**
-- Check if the file size is abnormal (normally about 10-20 MB)
+- The full JAR is much larger than Lite. For a GitHub download, [verify its SHA-256 hash](installation.md#verify-download) against the matching build.
 
 **Solution:**
 - Re-download Nukkit-MOT
@@ -72,20 +72,23 @@ CheckNetIsolation LoopbackExempt -a -n="Microsoft.MinecraftUWP_8wekyb3d8bbwe"
 LAN or public network players cannot connect.
 
 **Solution:**
+With the default settings, open both TCP (NetherNet signaling) and UDP (media and RakNet) on the host, router and cloud firewall. Bedrock 1.26.60+ requires NetherNet. If you changed the ports, check [the media port mapping](../server-config/server-properties.mdx#server-udp-ports).
 
 **Windows Firewall:**
 1. Open "Windows Defender Firewall"
 2. Click "Advanced settings"
-3. Create new inbound rule, allow **UDP port 19132**
+3. Create two inbound rules for port 19132, one for **TCP** and one for **UDP**.
 
 **Linux (ufw):**
 ```bash
 sudo ufw allow 19132/udp
+sudo ufw allow 19132/tcp
 ```
 
 **Linux (iptables):**
 ```bash
 sudo iptables -A INPUT -p udp --dport 19132 -j ACCEPT
+sudo iptables -A INPUT -p tcp --dport 19132 -j ACCEPT
 ```
 
 ### Port Already in Use

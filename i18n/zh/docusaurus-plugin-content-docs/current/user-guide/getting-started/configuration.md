@@ -27,16 +27,16 @@ gamemode=0
 
 # 游戏难度
 # 0=和平, 1=简单, 2=普通, 3=困难
-difficulty=1
+difficulty=2
 
 # 最大玩家数
-max-players=20
+max-players=50
 
 # 是否启用白名单
 white-list=false
 
 # 服务器描述 (在服务器列表中显示)
-motd=A Nukkit Server
+motd=Minecraft Server
 ```
 
 ### 修改配置
@@ -46,25 +46,18 @@ motd=A Nukkit Server
 3. 保存文件
 4. 重启服务器使配置生效
 
-:::warning 注意
-修改配置后必须重启服务器才能生效!
+:::note
+`/reload` 会重新读取两份配置文件，并重载所有插件。修改监听地址或端口后请重启服务器。
 :::
 
-## 详细配置说明
+## 配置文件
 
-关于 `server.properties` 的完整配置说明,请参考:
-
-- [server.properties 配置详解](../server-config/server-properties.mdx)
-
-## 其他配置文件
-
-除了 `server.properties` 外,还有一些其他配置文件:
-
-- `server.properties`: 服务器配置
+- [`server.properties`](../server-config/server-properties.mdx) 用于基础配置
+- [`nukkit-mot.yml`](../server-config/nukkit-mot-yml.mdx) 用于配置网络、性能和世界
 - `ops.txt`: 管理员列表
 - `white-list.txt`: 白名单列表
-- `banned-players.txt`: 封禁玩家列表
-- `banned-ips.txt`: 封禁 IP 列表
+- `banned-players.json`: 封禁玩家列表
+- `banned-ips.json`: 封禁 IP 列表
 
 ## 常用配置建议
 

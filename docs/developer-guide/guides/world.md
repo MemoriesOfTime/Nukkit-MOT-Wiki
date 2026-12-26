@@ -48,6 +48,15 @@ if (!server.isLevelLoaded("survival")) {
 Level survival = server.getLevelByName("survival");
 ```
 
+### Import a world safely {#import-worlds}
+
+Nukkit-MOT supports Bedrock LevelDB worlds through 1.26.70 and Java Edition Anvil worlds from 1.2.1 to 26.4. The server uses `DataVersion` in `level.dat` to distinguish legacy `anvil` from `modernanvil`.
+
+1. Stop both servers. Keep an untouched backup of the source world and the destination's `worlds/` directory.
+2. Copy the whole world into a new folder such as `worlds/survival/`. Check that `worlds/survival/level.dat` exists directly there. Preserve `db/` for LevelDB or the original region and dimension folders for Anvil.
+3. Start a test server with [`load-all-worlds`](../../user-guide/server-config/nukkit-mot-yml.mdx#load-all-worlds) enabled, or call `loadLevel("survival")`. If loading fails, inspect the log and the folder layout before proceeding. Do not generate a replacement world under the same name.
+4. Check the spawn, terrain and containers on the copy. Stop the server before setting [`level-name=survival`](../../user-guide/server-config/server-properties.mdx#level-name) to make it the default. Test again after restarting.
+
 ### Default World, Extra Worlds, and Safe Lookup
 
 ```java

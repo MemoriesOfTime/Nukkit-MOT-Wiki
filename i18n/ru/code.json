@@ -30,8 +30,11 @@
     "message": "🌐 Скачать",
     "description": "The homepage message to ask the user to download nukkit-mot"
   },
+  "homepage.download.github": {
+    "message": "Сборка с GitHub и SHA256SUMS"
+  },
   "homepage.download.fullTitle": {
-    "message": "Стандартная версия",
+    "message": "Полная версия",
     "description": "Download menu: full jar title"
   },
   "homepage.download.fullSize": {
@@ -39,7 +42,7 @@
     "description": "Download menu: full jar approximate size badge"
   },
   "homepage.download.fullDesc": {
-    "message": "Включает все зависимости — готова к запуску",
+    "message": "Все зависимости в комплекте",
     "description": "Download menu: full jar description"
   },
   "homepage.download.liteTitle": {
@@ -55,7 +58,7 @@
     "description": "Download menu: size unit suffix for dynamically fetched sizes"
   },
   "homepage.download.liteDesc": {
-    "message": "Скачивает зависимости при первом запуске — нужен интернет",
+    "message": "Нужен интернет при первом запуске",
     "description": "Download menu: Lite jar description"
   },
   "homepage.visitDocs": {
@@ -747,7 +750,10 @@
     "description": "View repository on GitHub button"
   },
   "activity.stat.latestVersion": {
-    "message": "Последняя версия"
+    "message": "Последний тег релиза"
+  },
+  "activity.versions.snapshot": {
+    "message": "Скачать последнюю сборку"
   },
   "activity.stat.commits30d": {
     "message": "Коммиты · за 30 дней"

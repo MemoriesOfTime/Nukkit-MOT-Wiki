@@ -48,6 +48,15 @@ if (!server.isLevelLoaded("survival")) {
 Level survival = server.getLevelByName("survival");
 ```
 
+### Безопасный импорт мира {#import-worlds}
+
+Nukkit-MOT поддерживает миры LevelDB из Bedrock до 1.26.70 и Anvil из Java Edition от 1.2.1 до 26.4. По полю `DataVersion` в `level.dat` сервер различает старый формат `anvil` и новый `modernanvil`.
+
+1. Остановите оба сервера. Сохраните резервные копии исходного мира и каталога `worlds/` целевого сервера.
+2. Скопируйте весь мир в новый каталог, например `worlds/survival/`. Убедитесь, что `level.dat` находится прямо в нём. Для LevelDB сохраните `db/`, для Anvil — исходное расположение регионов и измерений.
+3. Запустите тестовый сервер с включённым [`load-all-worlds`](../../user-guide/server-config/nukkit-mot-yml.mdx#load-all-worlds) или вызовите `loadLevel("survival")`. При ошибке проверьте журнал и путь к миру. Не создавайте новый мир под тем же именем.
+4. На копии проверьте точку появления, ландшафт и контейнеры. Чтобы сделать мир основным, остановите сервер и задайте [`level-name=survival`](../../user-guide/server-config/server-properties.mdx#level-name). После перезапуска повторите проверку.
+
 ### Мир по умолчанию, дополнительные миры и безопасный поиск
 
 ```java

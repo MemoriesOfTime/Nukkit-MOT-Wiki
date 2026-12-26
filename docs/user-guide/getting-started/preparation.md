@@ -11,7 +11,7 @@ Before setting up a Nukkit server, you need to prepare the necessary environment
 Running a Nukkit server requires meeting the following basic requirements:
 
 - **Operating System**: Windows, Linux, or macOS
-- **Java**: Nukkit requires **Java 21 or higher**
+- **Java** — Java 21 or newer is recommended. The server JAR runs on Java 17, but [virtual threads](../server-config/nukkit-mot-yml.mdx#virtual-threads) require Java 21+. Check plugin requirements too. Build the server from source with JDK 21.
 - **Memory**: At least 1GB RAM (2GB or more recommended)
 - **Storage**: At least 500MB available space
 

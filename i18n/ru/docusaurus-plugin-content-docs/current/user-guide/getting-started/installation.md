@@ -12,6 +12,7 @@ sidebar_position: 2
 
 - [Jenkins CI](https://motci.cn/job/Nukkit-MOT/job/master/lastSuccessfulBuild/artifact/target/Nukkit-MOT-SNAPSHOT.jar) — более быстрый доступ из Китая
 - [GitHub Actions](https://github.com/MemoriesOfTime/Nukkit-MOT/actions/workflows/maven.yml?query=branch%3Amaster) — официальные сборки
+- [GitHub Releases](https://github.com/MemoriesOfTime/Nukkit-MOT/releases/tag/snapshot) — оба JAR и `SHA256SUMS` обновляются вместе при каждом изменении `master`.
 
 Сборки CI предоставляют два варианта jar — оба запускают один и тот же сервер:
 
@@ -25,6 +26,14 @@ sidebar_position: 2
 :::info Примечание
 Рекомендуется скачивать сборку с Jenkins CI для более быстрого и стабильного доступа.
 :::
+
+### Проверка загрузки с GitHub {#verify-download}
+
+Скачайте `SHA256SUMS` из той же сборки, что и JAR. В папке загрузки выполните команду для своей системы. Для Lite подставьте соответствующее имя файла. Сравните результат со строкой для этого файла в `SHA256SUMS`. Если хеши различаются, заново скачайте оба файла до запуска.
+
+- Windows PowerShell — `Get-FileHash .\Nukkit-MOT-SNAPSHOT.jar -Algorithm SHA256`
+- Linux — `sha256sum Nukkit-MOT-SNAPSHOT.jar`
+- macOS — `shasum -a 256 Nukkit-MOT-SNAPSHOT.jar`
 
 ## Настройка сервера
 
@@ -103,27 +112,9 @@ stop
 
 Дождитесь полной остановки сервера, после чего можно переходить к настройке.
 
-## Дополнительно: файлы данных Bin
+## Палитры пользовательских блоков
 
-Если вы планируете использовать плагины с функцией **кастомных блоков**, вам необходимо скачать файлы данных Bin:
-
-1. Скачайте их из [репозитория Bin_Data](https://github.com/MemoriesOfTime/Bin_Data)
-2. Поместите папку `bin` в корневую директорию сервера
-
-Ваша директория сервера должна выглядеть так:
-```
-NukkitServer/
-├── bin/                          ← Required for custom blocks
-│   ├── vanilla_palette_xxx.nbt
-│   └── ...
-├── plugins/
-├── worlds/
-└── Nukkit-MOT-SNAPSHOT.jar
-```
-
-:::tip
-Если вы не используете плагины, которым требуются кастомные блоки, этот шаг можно пропустить.
-:::
+По умолчанию сервер скачивает отсутствующие или повреждённые палитры в `bin/` и проверяет их хеши SHA-256. Если вы используете пользовательские блоки без доступа к интернету, загрузка не удалась или [автозагрузка](../server-config/nukkit-mot-yml.mdx#auto-download-vanilla-palette) отключена, до запуска распакуйте файлы `.nbt` из [palettes.zip](https://github.com/MemoriesOfTime/Bin_Data) прямо в `bin/`. Сохраните имеющийся файл `bin/custom_block_ids.json`.
 
 ## Дополнительно: запуск через Docker
 
@@ -139,8 +130,7 @@ docker run -d --name nukkit-mot \
   memoriesoftime/nukkit-mot:latest
 ```
 
-- Теги `:latest` и `:<короткий-SHA>` — снимки разработки (snapshot), собранные из ветки master.
-- Теги вида `:1.26.30-R1` — стабильные релизы, соответствующие Maven Central.
+- Теги `:latest` (Java 21) и `:java25` обновляются вместе с `master`. Для выбора конкретной сборки используйте её дайджест, например `memoriesoftime/nukkit-mot@sha256:…`.
 - Все миры, плагины, данные игроков и `server.properties` хранятся в томе `/data`.
 
 ## Следующие шаги

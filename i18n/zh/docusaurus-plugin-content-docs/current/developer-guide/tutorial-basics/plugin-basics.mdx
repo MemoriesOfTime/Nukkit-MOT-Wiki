@@ -164,6 +164,24 @@ plugins/HelloWorldPlugin/
 
 `src/main/resources/` 里的文件会被一起打进 jar，所以 `plugin.yml` 要放这里。后续如果你要加入默认 `config.yml`，也应该放在这里。
 
+### 将资源包和行为包打入插件 JAR {#bundled-packs}
+
+资源包放在 `assets/resource_pack/`，行为包放在 `assets/behaviour_packs/`。以两个行为包为例，`src/main/resources/` 下的目录结构如下。
+
+```text
+plugin.yml
+assets/
+├── resource_pack/
+│   └── manifest.json
+└── behaviour_packs/
+    ├── pets/
+    │   └── manifest.json
+    └── quests/
+        └── manifest.json
+```
+
+每个行为包应使用独立 UUID，并包含 `data` 模块。若 `behaviour_packs/` 本身有清单，加载器只读取根目录的包。否则只查找直接子目录中的 `manifest.json` 或 `pack_manifest.json`。打包后检查 JAR 内路径，再[重载插件内置包](../../user-guide/server-config/resourcepacks-encryption.mdx#restart-server)。
+
 ## 自动解析 Maven 库 {#自动解析-maven-库}
 
 与其把大型第三方库 shade（打进）插件 jar 里让体积膨胀，不如直接在 `plugin.yml` 里声明它们的 Maven 坐标。Nukkit-MOT 会把每个库下载到服务端数据目录下的共享 `libraries/` 目录，并在加载时挂到你插件自己的 `ClassLoader` 上。

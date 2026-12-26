@@ -10,7 +10,7 @@ import FolderView from '@site/src/components/FolderView';
 
 自定义方块依赖服务器 `bin/` 目录下的原版调色板文件 `vanilla_palette_*.nbt`：每个受支持的客户端协议版本各一份，网易版客户端另有 `vanilla_palette_netease_*.nbt`。**Nukkit-MOT 会在启动时自动下载，不需要手动准备。**
 
-每次启动时服务端都会检查 `bin/` 目录，只从官方镜像 `https://bin-data.nkmot.com/`（内容源为 [MemoriesOfTime/Bin_Data](https://github.com/MemoriesOfTime/Bin_Data)）补齐缺失或损坏的文件，已经存在的不会重复下载。首次启动（以及游戏大版本更新后的首次启动）需要真正下载，启动会多花几秒。
+启动时，服务端同时向全球镜像 `https://bin-data.nkmot.com/` 和中国镜像 `https://bin-data.nukkit-mot.com/` 请求调色板清单，优先使用最先返回有效清单的镜像。服务端仅下载缺失或损坏的文件，并校验 SHA-256。
 
 首次下载完成后，目录结构如下，之后无需再维护：
 
@@ -67,7 +67,8 @@ sequenceDiagram
     Plugin->>CustomBlockDefinition: 使用构建器设置属性
     CustomBlockDefinition->>CustomBlockDefinition: 配置材质、挖掘时间等
     CustomBlockDefinition-->>Plugin: 返回 CustomBlockDefinition
-    Plugin->>CustomBlockManager: registerCustomBlock(标识符, ID, 定义, 工厂)
+    Plugin->>CustomBlockManager: registerCustomBlock(identifier, definition, factory)
+    CustomBlockManager-->>Plugin: int blockId
 ```
 
 ### 创建新方块的类 \{#create-new-block-class}
@@ -78,14 +79,14 @@ sequenceDiagram
 package cn.nukkitmot.exampleplugin.custom.block;
 
 import cn.nukkit.block.custom.container.CustomBlock;
+import cn.nukkit.item.ItemTool;
 
 public class MyCustomStone extends CustomBlock {
     // highlight-start
     public static final String IDENTIFIER = "myplugin:custom_stone";
-    public static final int BLOCK_ID = 10001; // 必须 >= 10000
 
     public MyCustomStone() {
-        super(IDENTIFIER, BLOCK_ID);
+        super(IDENTIFIER);
     }
 
     @Override
@@ -125,9 +126,13 @@ Nukkit-MOT 提供了两个自定义方块的基类：
 在插件入口类的 `onEnable` 方法中注册方块：
 
 ```java title="ExamplePlugin.java"
-import cn.nukkit.block.custom.CustomBlockManager;
+package cn.nukkitmot.exampleplugin;
+
 import cn.nukkit.block.custom.CustomBlockDefinition;
+import cn.nukkit.block.custom.CustomBlockManager;
 import cn.nukkit.math.Vector3f;
+import cn.nukkit.network.protocol.types.inventory.creative.CreativeItemCategory;
+import cn.nukkit.plugin.PluginBase;
 import cn.nukkitmot.exampleplugin.custom.block.MyCustomStone;
 
 public class ExamplePlugin extends PluginBase {
@@ -136,7 +141,6 @@ public class ExamplePlugin extends PluginBase {
         // highlight-start
         CustomBlockManager.get().registerCustomBlock(
             MyCustomStone.IDENTIFIER,
-            MyCustomStone.BLOCK_ID,
             CustomBlockDefinition.builder(new MyCustomStone())
                 .name("Custom Stone")
                 .texture("custom_stone")
@@ -158,9 +162,10 @@ public class ExamplePlugin extends PluginBase {
 你的插件**必须**在 `plugin.yml` 中配置 `load: STARTUP`：
 
 ```yaml title="plugin.yml"
-name: MyPlugin
-main: cn.example.MyPlugin
-version: 1.0.0
+name: ExamplePlugin
+main: cn.nukkitmot.exampleplugin.ExamplePlugin
+version: "1.0.0"
+api: ["1.0.0"]
 # highlight-next-line
 load: STARTUP
 ```
@@ -177,8 +182,9 @@ load: STARTUP
 
 :::warning 其他注意事项
 
-1. 自定义方块 ID 必须 >= 10000 (`CustomBlockManager.LOWEST_CUSTOM_BLOCK_ID`)
+1. 使用不带数字 ID 的重载。注册方法返回分配的 ID，服务端会将映射保存到 `bin/custom_block_ids.json`，请与世界一起备份。手动指定 ID 的旧重载已弃用。迁移使用固定 ID 的旧世界前，先在副本中核对映射。
 2. 标识符应遵循 `命名空间:方块名` 的格式
+3. 如果日志出现 `Rebinding custom block definition IDs`，表示服务端已将方块定义中的 ID 调整为实际分配的值。请先核对映射文件，避免直接修改 ID。
 
 :::
 
@@ -253,8 +259,7 @@ import cn.nukkit.block.custom.container.data.Materials;
 .materials(Materials.builder()
     .up(Materials.RenderMethod.OPAQUE, "grass_top")
     .down(Materials.RenderMethod.OPAQUE, "dirt")
-    .any(Materials.RenderMethod.OPAQUE, "grass_side")
-    .build())
+    .any(Materials.RenderMethod.OPAQUE, "grass_side"))
 ```
 
 **RenderMethod 选项：**
@@ -278,7 +283,6 @@ import cn.nukkit.block.custom.properties.BooleanBlockProperty;
 public class MyLamp extends CustomBlockMeta {
     // highlight-start
     public static final String IDENTIFIER = "myplugin:my_lamp";
-    public static final int BLOCK_ID = 10002;
 
     // 定义属性
     public static final BooleanBlockProperty LIT =
@@ -292,7 +296,7 @@ public class MyLamp extends CustomBlockMeta {
     }
 
     public MyLamp(int meta) {
-        super(IDENTIFIER, BLOCK_ID, PROPERTIES, meta);
+        super(IDENTIFIER, PROPERTIES, meta);
     }
 
     // 属性的 getter 和 setter
@@ -314,10 +318,18 @@ public class MyLamp extends CustomBlockMeta {
 
 ### 注册带属性的方块 \{#register-block-with-properties}
 
+将以下导入添加到 `ExamplePlugin.java`，在注册石头的同一个 `onEnable()` 里注册灯，并在资源包中定义开关两种纹理。
+
+```java
+import cn.nukkit.block.custom.container.data.Component;
+import cn.nukkit.block.custom.container.data.Materials;
+import cn.nukkit.block.custom.container.data.Permutation;
+import cn.nukkitmot.exampleplugin.custom.block.MyLamp;
+```
+
 ```java title="ExamplePlugin.java"
 CustomBlockManager.get().registerCustomBlock(
     MyLamp.IDENTIFIER,
-    MyLamp.BLOCK_ID,
     MyLamp.PROPERTIES,
     CustomBlockDefinition.builder(new MyLamp())
         .name("My Lamp")
@@ -325,7 +337,10 @@ CustomBlockManager.get().registerCustomBlock(
         .breakTime(0.3)
         // 使用 permutation 实现不同状态的渲染
         .permutation(new Permutation(
-            Materials.builder().any(Materials.RenderMethod.OPAQUE, "my_lamp_on").build(),
+            Component.builder()
+                .materialInstances(Materials.builder().any(Materials.RenderMethod.OPAQUE, "my_lamp_on"))
+                .lightEmission(15)
+                .build(),
             "query.block_property('myplugin:lit') == 1"
         ))
         .build(),
@@ -373,27 +388,7 @@ EnumBlockProperty<FacingDirection> facing = new EnumBlockProperty<>(
 
 ### Permutation（条件渲染） \{#permutations}
 
-Permutation 允许根据方块属性进行不同的渲染：
-
-```java
-import cn.nukkit.block.custom.container.data.Permutation;
-
-CustomBlockDefinition.builder(new MyBlock())
-    // 默认状态
-    .texture("my_block_default")
-    // 当属性为 true 时，使用不同的材质
-    .permutation(new Permutation(
-        Materials.builder().any(Materials.RenderMethod.OPAQUE, "my_block_active").build(),
-        "query.block_property('myplugin:active') == 1"
-    ))
-    // 多个 permutation
-    .permutations(
-        new Permutation(geometry1, "query.block_property('myplugin:state') == 0"),
-        new Permutation(geometry2, "query.block_property('myplugin:state') == 1"),
-        new Permutation(geometry3, "query.block_property('myplugin:state') == 2")
-    )
-    .build()
-```
+`Permutation` 接收一个 `Component` 和一个条件。上面的灯熄灭时使用默认纹理，点亮时覆盖材质。如需切换模型，可传入 `Component.builder().geometry(new Geometry("geometry.lamp_on")).build()`。使用 `.permutation(...)` 追加规则，使用 `.permutations(...)` 替换全部规则。
 
 ## 制作资源包 \{#creating-resource-pack}
 

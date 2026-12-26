@@ -337,11 +337,14 @@ export default function DownloadDropdown(): React.ReactElement {
               <path d="M12 15V3" />
             </svg>
           </Link>
-          {info.buildNumber !== null && (
-            <div className={styles.menuFooter}>
-              master · #{info.buildNumber}
-            </div>
-          )}
+          <div className={styles.menuFooter}>
+            {info.buildNumber !== null && <div>master · #{info.buildNumber}</div>}
+            <Link
+              href="https://github.com/MemoriesOfTime/Nukkit-MOT/releases/tag/snapshot"
+              onClick={() => setOpen(false)}>
+              <Translate id="homepage.download.github">GitHub downloads and SHA256SUMS</Translate>
+            </Link>
+          </div>
         </div>
       )}
     </div>

@@ -164,6 +164,24 @@ plugins/HelloWorldPlugin/
 
 Files inside `src/main/resources/` are bundled into the jar. That is why `plugin.yml` belongs there, and later your default `config.yml` will belong there too.
 
+### Bundle packs in the plugin JAR {#bundled-packs}
+
+Put resource pack files in `assets/resource_pack/` and behaviour packs in `assets/behaviour_packs/`. For two behaviour packs, use this layout under `src/main/resources/`.
+
+```text
+plugin.yml
+assets/
+├── resource_pack/
+│   └── manifest.json
+└── behaviour_packs/
+    ├── pets/
+    │   └── manifest.json
+    └── quests/
+        └── manifest.json
+```
+
+Each behaviour pack needs its own UUID and a `data` module. A manifest in `behaviour_packs/` itself takes precedence and hides all child packs. Otherwise the loader scans only direct subdirectories for `manifest.json` or `pack_manifest.json`. Verify the paths in the built JAR and [reload the plugin packs](../../user-guide/server-config/resourcepacks-encryption.mdx#restart-server).
+
 ## Auto-Resolve Maven Libraries (`plugin.yml`)
 
 Instead of shading large third-party libraries into your plugin jar (and inflating its size), you can declare their Maven coordinates directly in `plugin.yml`. Nukkit-MOT downloads each library into a shared `libraries/` folder under the server data path and attaches them to your plugin's own `ClassLoader` at load time.

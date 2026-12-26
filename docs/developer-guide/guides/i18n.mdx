@@ -15,6 +15,8 @@ You need to register i18n in the main class of your plugin.
 ```java title="ExamplePlugin.java"
 package cn.nukkitmot.exampleplugin;
 
+import cn.nukkit.Server;
+import cn.nukkit.lang.LangCode;
 import cn.nukkit.lang.PluginI18n;
 import cn.nukkit.lang.PluginI18nManager;
 import cn.nukkit.plugin.PluginBase;
@@ -33,6 +35,11 @@ public class ExamplePlugin extends PluginBase {
         initServerLangCode();
     }
     
+    @Override
+    public void onEnable() {
+        getServer().getPluginManager().registerEvents(new EventListener(), this);
+    }
+
     public void initServerLangCode() {
         switch (Server.getInstance().getLanguage().getLang()) {
             case "eng" -> {
@@ -64,8 +71,9 @@ Here, I will use `PlayerLocallyInitializedEvent` to demonstrate how to use:
 ```java title="EventListener.java"
 package cn.nukkitmot.exampleplugin;
 
-import cn.nukkit.Server;
 import cn.nukkit.Player;
+import cn.nukkit.event.EventHandler;
+import cn.nukkit.event.Listener;
 import cn.nukkit.lang.LangCode;
 import cn.nukkit.event.player.PlayerLocallyInitializedEvent;
 
@@ -79,16 +87,16 @@ public class EventListener implements Listener {
         Player player = event.getPlayer();
         LangCode playerLangCode = player.getLanguageCode();
         // This is how to get the player's LangCode
-        player.sendMessage(I18N.tr(playerLangCode, "exampleplugin.helloworld", playerName));
+        player.sendMessage(I18N.tr(playerLangCode, "exampleplugin.helloworld", player.getName()));
         // We can also get the server's LangCode
-        INSTANCE.getLogger().info(I18N.tr(serverLangCode, "exampleplugin.helloworld", playerName));
+        INSTANCE.getLogger().info(I18N.tr(serverLangCode, "exampleplugin.helloworld", player.getName()));
     }
 }
 ```
 
 ## Adding Language Files to Resources \{#adding-language-files-to-resources}
 
-Then we need to create a `language` folder under `src/main/resources` to store **\<[LangCode](#langcode)\>.json** language files. Your plugin development directory will look something like this:
+Put one UTF-8 `.lang` file per [LangCode](#langcode) in `src/main/resources/language/`, for example `en_US.lang` and `zh_CN.lang`. Use the exact case of each language code.
 
 <FolderView
     paths={[

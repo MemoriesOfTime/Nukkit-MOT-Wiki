@@ -61,7 +61,7 @@ If the server is deployed on a remote host or cloud server:
 
 2. **Configure Firewall**
    - Ensure the firewall allows inbound connections on **UDP port 19132**
-   - Also open **TCP port 19132** for [NetherNet](../server-config/nukkit-mot-yml.mdx), the WebRTC transport that is the client default since Bedrock 1.26.50
+   - Open **TCP port 19132** for [NetherNet signaling](../server-config/nukkit-mot-yml.mdx#network-settings-nethernet). Bedrock 1.26.50 made NetherNet the default. Clients on 1.26.60+ require it because they no longer support RakNet.
    - NetherNet media (WebRTC game traffic) shares **UDP port 19132** with RakNet by default — no extra port to open; see [`server-udp-ports`](../server-config/server-properties.mdx#server-udp-ports) if you pinned a standalone media port
    - Cloud servers need to open the port in security groups
 

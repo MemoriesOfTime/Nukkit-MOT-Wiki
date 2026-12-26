@@ -193,7 +193,7 @@ Enabled by default alongside RakNet
 
 While enabled, signaling shares `server-port` over TCP and media shares its UDP side by default (relayed in-process from the RakNet socket — pin a standalone port like `19134` via [`server-udp-ports`](server-properties.mdx#server-udp-ports) if you prefer; `0` reverts media to system-assigned ports)
 
-Set to `false` to run RakNet only — the TCP signaling endpoint and the media port disappear, nothing else changes
+Setting `enabled: false` leaves only RakNet. **Bedrock clients on 1.26.60 and later have removed RakNet and cannot join without NetherNet.** Keep it enabled and restart after changing the listener settings.
 
 #### `ice-servers`
 | Data Type    | Default Value |
@@ -747,17 +747,19 @@ Worlds where level auto-save is disabled
 
 Custom world configurations. Each entry defines a world with its own generator, seed and generator settings.
 
-Example:
+Replace `worlds: {}` inside the existing `world-settings` section. A top-level `worlds` entry is ignored. Existing worlds are loaded as they are. Generator and seed settings apply when creating a world, and `seed: 0` selects a random seed.
+
 ```yaml
-worlds:
-  my_world:
-    generator: normal
-    seed: 12345
-    generator-settings: ""
-  my_flat_world:
-    generator: flat
-    seed: 0
-    generator-settings: ""
+world-settings:
+  worlds:
+    my_world:
+      generator: normal
+      seed: 12345
+      generator-settings: ""
+    my_flat_world:
+      generator: flat
+      seed: 0
+      generator-settings: ""
 ```
 
 Each world entry supports:
@@ -1011,13 +1013,6 @@ Drop spawners upon destruction
 | Boolean   | on            |
 
 enable anvils
-
-### `vanilla-bossbars`
-| Data Type | Default Value |
-|-----------|---------------|
-| Boolean   | off           |
-
-show boss bar for wither and ender dragon (experimental)
 
 ### `use-client-spectator`
 | Data Type | Default Value |
