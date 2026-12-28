@@ -1,0 +1,206 @@
+.backdrop {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 80% center;
+  pointer-events: none;
+  z-index: -2;
+}
+
+.controls {
+  position: absolute;
+  left: var(--hero-gutter);
+  bottom: 2rem;
+  width: min(46rem, 78%);
+}
+
+.caption {
+  display: flex;
+  align-items: baseline;
+  gap: 1rem;
+  font-size: 1.125rem;
+  font-weight: 600;
+  margin-bottom: 1rem;
+  text-shadow: 0 1px 6px #000;
+}
+
+.caption span {
+  flex: none;
+  color: #76f2ba;
+  font: bold 0.875rem var(--ifm-font-family-monospace);
+}
+
+.track {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+}
+
+.track button {
+  padding: 0;
+  background: none;
+  border: 0;
+  font: inherit;
+  cursor: pointer;
+  color: #fff;
+}
+
+.track [aria-current] {
+  flex: 1 1 auto;
+  position: relative;
+  padding-top: 0.875rem;
+  min-height: 2.75rem;
+  text-align: left;
+  font-weight: 600;
+  font-size: 0.875rem;
+  opacity: 0.75;
+  transition: opacity 180ms;
+}
+
+.track [aria-current]::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 3px;
+  background: rgb(255 255 255 / 62%);
+}
+
+.track [aria-current='true'],
+.track button:hover {
+  opacity: 1;
+}
+
+.track [aria-current='true']::before {
+  background: #5eebaf;
+}
+
+.track .toggle {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 1px solid rgb(255 255 255 / 65%);
+  border-radius: 50%;
+  margin-left: 0.75rem;
+}
+
+.toggle:hover {
+  background: rgb(255 255 255 / 20%);
+}
+
+.formats {
+  position: absolute;
+  top: 44%;
+  right: var(--hero-gutter);
+  transform: translateY(-50%);
+  display: flex;
+  gap: 1.5em;
+  font-size: clamp(0.875rem, 1.25vw, 1.5rem);
+}
+
+.formats div {
+  --tab: #ffc663;
+  position: relative;
+  display: grid;
+  padding: 1.25em;
+  min-width: 10.5em;
+  background: rgb(6 19 29 / 90%);
+  border-top: 0.25em solid var(--tab);
+}
+
+.formats div + div {
+  --tab: #5eebaf;
+}
+
+.formats div::before {
+  content: '';
+  position: absolute;
+  bottom: 100%;
+  width: 42%;
+  height: 0.75em;
+  background: var(--tab);
+  clip-path: polygon(0 0, 85% 0, 100% 100%, 0 100%);
+}
+
+.formats strong {
+  font-size: 1.85em;
+  color: var(--tab);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .formats div,
+  .caption {
+    animation: reveal 320ms ease-out;
+  }
+}
+
+@keyframes reveal {
+  from {
+    opacity: 0;
+    transform: translateY(0.5rem);
+  }
+}
+
+@media (max-width: 996px) {
+  .controls {
+    right: var(--hero-gutter);
+    width: auto;
+  }
+
+  .formats {
+    top: 40%;
+    flex-direction: column;
+    font-size: 0.75rem;
+  }
+}
+
+@media (orientation: portrait), (max-width: 576px) {
+  .backdrop {
+    object-position: 85% top;
+  }
+
+  .formats {
+    top: 17%;
+    right: 50%;
+    transform: translate(50%, -50%);
+    flex-direction: row;
+    gap: 1em;
+    font-size: clamp(0.75rem, 3.7vw, 1.125rem);
+  }
+}
+
+@media (max-width: 850px), (max-height: 560px) {
+  .controls {
+    bottom: 1rem;
+  }
+
+  .caption {
+    font-size: 0.95rem;
+    line-height: 1.4;
+    gap: 0.75rem;
+    margin-bottom: 0.5rem;
+  }
+
+  .track {
+    gap: 0.5rem;
+  }
+
+  .track [aria-current] {
+    flex: 1;
+  }
+
+  .track [aria-current]::before {
+    top: 50%;
+  }
+
+  .track [aria-current] span {
+    display: none;
+  }
+
+  .track .toggle {
+    margin-left: 0.25rem;
+  }
+}

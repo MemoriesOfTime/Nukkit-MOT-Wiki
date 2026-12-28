@@ -69,6 +69,42 @@
     "message": "🧩 Платформа плагинов",
     "description": "The homepage message to ask the user to visit the plugin platform"
   },
+  "homepage.showcase.blocks": {
+    "message": "Блоки"
+  },
+  "homepage.showcase.blocks.caption": {
+    "message": "От меди и аметиста до 16 цветов глазурованной керамики — сочетайте свободно."
+  },
+  "homepage.showcase.commands": {
+    "message": "Командные блоки"
+  },
+  "homepage.showcase.commands.caption": {
+    "message": "Командные блоки срабатывают от редстоуна — цепочка /clone собирает MOT."
+  },
+  "homepage.showcase.worlds": {
+    "message": "Импорт миров"
+  },
+  "homepage.showcase.worlds.caption": {
+    "message": "Совместимость с мирами Java и Bedrock — продолжайте игру в Nukkit-MOT."
+  },
+  "homepage.showcase.redstone": {
+    "message": "Редстоун"
+  },
+  "homepage.showcase.redstone.caption": {
+    "message": "Рычаги, редстоун и повторители слаженно зажигают ряды редстоун-ламп."
+  },
+  "homepage.showcase.mobs": {
+    "message": "ИИ мобов"
+  },
+  "homepage.showcase.mobs.caption": {
+    "message": "Встроенное поведение позволяет животным свободно гулять по деревне."
+  },
+  "homepage.showcase.pause": {
+    "message": "Приостановить фоновое видео"
+  },
+  "homepage.showcase.play": {
+    "message": "Воспроизвести фоновое видео"
+  },
   "homepage.subtitle": {
     "message": "Сервер Minecraft с поддержкой нескольких версий, встроенными ИИ-сущностями и обширной совместимостью с плагинами"
   },

@@ -42,6 +42,42 @@
     "message": "🧩 插件平台",
     "description": "The homepage message to ask the user to visit the plugin platform"
   },
+  "homepage.showcase.blocks": {
+    "message": "原版方块"
+  },
+  "homepage.showcase.blocks.caption": {
+    "message": "从铜块、紫水晶到 16 色带釉陶瓦，丰富方块与变种随心搭配。"
+  },
+  "homepage.showcase.commands": {
+    "message": "命令方块"
+  },
+  "homepage.showcase.commands.caption": {
+    "message": "命令方块响应红石信号，连锁执行 /clone 瞬间拼出 MOT。"
+  },
+  "homepage.showcase.worlds": {
+    "message": "存档导入"
+  },
+  "homepage.showcase.worlds.caption": {
+    "message": "兼容 Java 版与基岩版存档，在 Nukkit-MOT 延续你的世界。"
+  },
+  "homepage.showcase.redstone": {
+    "message": "红石电路"
+  },
+  "homepage.showcase.redstone.caption": {
+    "message": "拉杆、红石粉与中继器精准联动，点亮成片红石灯阵。"
+  },
+  "homepage.showcase.mobs": {
+    "message": "生物 AI"
+  },
+  "homepage.showcase.mobs.caption": {
+    "message": "内置自然行为逻辑，让动物们在村庄里自在漫步。"
+  },
+  "homepage.showcase.pause": {
+    "message": "暂停背景视频"
+  },
+  "homepage.showcase.play": {
+    "message": "播放背景视频"
+  },
   "homepage.subtitle": {
     "message": "多版本、内置实体AI、广泛插件兼容的我的世界服务器"
   },

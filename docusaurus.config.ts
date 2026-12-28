@@ -26,7 +26,7 @@ const languageRedirectScript = `(function () {
 })();`;
 
 const config: Config = {
-  title: 'Nukkit Memories Of Time',
+  title: 'Nukkit-MOT',
   tagline: 'A Minecraft server with multiple versions, built-in AI entities, and extensive plugin compatibility.',
   favicon: 'images/favicon-4daa08d1.png',
 

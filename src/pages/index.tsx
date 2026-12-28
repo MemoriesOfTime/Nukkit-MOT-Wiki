@@ -2,6 +2,7 @@ import clsx from 'clsx';
 import Link from '@docusaurus/Link';
 import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
 import Layout from '@theme/Layout';
+import HeroShowcase from '@site/src/components/HeroShowcase';
 import HomepageFeatures from '@site/src/components/HomepageFeatures';
 import DownloadDropdown from '@site/src/components/DownloadDropdown';
 import Heading from '@theme/Heading';
@@ -387,44 +388,10 @@ function ScrollHint() {
 
 function HomepageHeader() {
   const { siteConfig } = useDocusaurusContext();
-  const headerRef = useRef<HTMLElement>(null);
-
-  // hero 滚出视口后暂停波浪平移，滚回时恢复
-  useEffect(() => {
-    const header = headerRef.current;
-    if (!header || !('IntersectionObserver' in window)) {
-      return;
-    }
-    const observer = new IntersectionObserver(([entry]) => {
-      header.classList.toggle(styles.heroWavesPaused, !entry.isIntersecting);
-    });
-    observer.observe(header);
-    return () => observer.disconnect();
-  }, []);
 
   return (
-    <header ref={headerRef} className={clsx('hero hero--primary', styles.heroBanner)}>
-      <svg
-        className={clsx(styles.heroWave, styles.heroWaveBack)}
-        viewBox="0 0 300 100"
-        preserveAspectRatio="none"
-        aria-hidden="true"
-        focusable="false">
-        <g className={styles.heroWaveSwellBack}>
-          <path d="M0 70 C37.5 70 37.5 84 75 84 S112.5 70 150 70 S187.5 84 225 84 S262.5 70 300 70 V0 H0 Z" />
-        </g>
-      </svg>
-      <svg
-        className={clsx(styles.heroWave, styles.heroWaveFront)}
-        viewBox="0 0 300 100"
-        preserveAspectRatio="none"
-        aria-hidden="true"
-        focusable="false">
-        <g className={styles.heroWaveSwellFront}>
-          <path d="M0 70 C37.5 70 37.5 90 75 90 S112.5 70 150 70 S187.5 90 225 90 S262.5 70 300 70 V0 H0 Z" />
-        </g>
-      </svg>
-      <div className={clsx('container', styles.heroContent)}>
+    <header className={clsx('hero', styles.heroBanner)}>
+      <div className={styles.heroContent}>
         <Heading as="h1" className="hero__title">
           <Translate
             id="homepage.title"
@@ -465,6 +432,7 @@ function HomepageHeader() {
           </Link>
         </div>
       </div>
+      <HeroShowcase />
       <ScrollHint />
     </header>
   );
