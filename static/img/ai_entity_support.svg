@@ -1,21 +1,49 @@
-<svg viewBox="0 0 200 200" width="200" height="200" xmlns="http://www.w3.org/2000/svg">
-  <rect width="200" height="200" rx="8" ry="8" style="fill:var(--feat-card-bg);stroke:var(--feat-line)" stroke-width="1"/>
-  <g style="stroke:var(--feat-line)" stroke-width="0.5" opacity="0.5">
-    <line x1="0" y1="60" x2="200" y2="60"/>
-    <line x1="0" y1="140" x2="200" y2="140"/>
-    <line x1="60" y1="0" x2="60" y2="200"/>
-    <line x1="140" y1="0" x2="140" y2="200"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="240" height="240">
+  <ellipse cx="119" cy="206" rx="81" ry="13" fill="#368e88" opacity=".14"/>
+  <path fill="#9a503c" d="M10 130H139V217L116 228 38 189V173L10 159Z"/>
+  <path fill="#633d41" d="M116 199L198 158V187L116 228ZM178 148L230 122V151L198 167V158Z"/>
+  <path fill="#c97547" d="M45 179L55 184V193L45 188ZM75 195L87 201V210L75 204ZM26 155L36 160V170L26 165Z"/>
+  <path fill="#885046" d="M127 209L137 204V212L127 217ZM172 185L183 180V189L172 194Z"/>
+  <path fill="#45b95e" d="M10 130L54 152V162L39 155V160L28 155V150L10 141ZM38 160L116 199V211L88 197V201L78 196V192L57 181V186L45 180V175L38 172Z"/>
+  <path fill="#197c5e" d="M116 199L198 158V169L185 176V180L175 185V181L153 192V198L139 205V199L116 211ZM178 148L230 122V134L213 142V147L203 152V147L178 160Z"/>
+  <path fill="#a0e971" d="M10 130L90 90 124 107 162 88 230 122 178 148 198 158 116 199 38 160 54 152Z"/>
+  <path fill="#7ad45d" d="M38 160L61 149 88 162 65 174ZM125 133L166 112 195 126 154 147ZM140 174L164 162 176 168 152 180Z"/>
+  <path fill="#238b5c" d="M31 132V120H36V126H41V116H46V132ZM149 175V162H154V168H159V156H164V175ZM201 129V118H206V123H211V115H216V129Z"/>
+  <path fill="#fff4ba" d="M155 157H167V166H155ZM41 110H50V118H41Z"/>
+  <path fill="#4bb665" d="M33 131L86 105 137 130 84 156ZM159 128L181 117 203 128 181 139Z"/>
+  <path fill="none" stroke="#166b56" stroke-width="6" stroke-dasharray="7 6" d="M104 145Q123 168 141 145T178 128">
+    <animate attributeName="stroke-dashoffset" from="0" to="-13" dur="1s" repeatCount="indefinite"/>
+  </path>
+
+  <g stroke="#694453" stroke-width="2" stroke-linejoin="round">
+    <animateTransform attributeName="transform" type="translate" values="0 0;0 0;3 -9;0 0;0 0" keyTimes="0;.55;.66;.77;1" dur="3s" repeatCount="indefinite"/>
+    <path fill="#fffcdd" d="M31 94L43 89 56 95V110L43 116 31 110Z"/>
+    <path fill="#ebc4b6" d="M43 94L78 80 114 98V131L77 148 43 131Z"/>
+    <path fill="#fff5db" d="M43 94L81 79 114 97 77 113Z"/>
+    <path fill="#fff6dd" d="M49 118L69 110 86 120V138L69 146 49 136ZM91 123L105 117 120 125V136L105 142 91 135Z"/>
+    <path stroke="none" fill="#efb4ac" d="M50 120L69 130V145L50 135ZM92 125L105 132V141L92 135Z"/>
+    <path fill="#fff5dd" d="M67 62L115 52 139 64V108L90 118 67 106Z"/>
+    <path stroke="none" fill="#e6b6aa" d="M68 63L90 74V117L68 106Z"/>
+    <path stroke="none" fill="#fffef3" d="M68 62L115 53 137 64 90 74Z"/>
+    <path fill="#fff7de" d="M77 65L68 22 82 19 90 23 99 63ZM108 59L111 15 126 17 131 22 127 58Z"/>
+    <path stroke="none" fill="#ff9088" d="M82 60L76 29 84 28 91 58ZM115 54L117 24 125 25 122 53Z"/>
+    <g transform="matrix(1 -.2 0 1 90 74)" stroke="none">
+      <path fill="#352d42" d="M8 13H15V24H8ZM36 13H43V24H36Z"/>
+      <path fill="#fff" d="M9 14H12V17H9ZM37 14H40V17H37Z"/>
+      <path fill="#ff9790" d="M4 26H14V31H4ZM37 26H47V31H37ZM22 22H29V26H22Z"/>
+      <path stroke-width="2" stroke="#633746" fill="none" d="M25.5 26V30L21 33H18M25.5 30L30 33H33"/>
+    </g>
   </g>
-  <text x="100" y="38" font-family="Arial, sans-serif" font-size="11" font-weight="bold" text-anchor="middle" style="fill:var(--feat-title)">AI Entity Support</text>
-  <circle cx="100" cy="112" r="40" fill="none" stroke="#4facfe" stroke-width="1" stroke-dasharray="2,3" opacity="0.5"/>
-  <circle cx="100" cy="112" r="13" fill="#4facfe">
-    <animate attributeName="r" values="13;15;13" dur="3s" repeatCount="indefinite"/>
-  </circle>
-  <g fill="#4facfe">
-    <circle cx="140" cy="112" r="4"><animateTransform attributeName="transform" type="rotate" from="0 100 112" to="360 100 112" dur="9s" repeatCount="indefinite"/></circle>
-    <circle cx="140" cy="112" r="4"><animateTransform attributeName="transform" type="rotate" from="120 100 112" to="480 100 112" dur="9s" repeatCount="indefinite"/></circle>
-    <circle cx="140" cy="112" r="4"><animateTransform attributeName="transform" type="rotate" from="240 100 112" to="600 100 112" dur="9s" repeatCount="indefinite"/></circle>
+
+  <g>
+    <animateTransform attributeName="transform" type="translate" values="0 0;0 -4;0 0" dur="2.4s" repeatCount="indefinite"/>
+    <path fill="#16815f" d="M182 91V64H191V76H201V66H211V77H200V84H211V93H186Z"/>
+    <path fill="#53c958" d="M183 82V69H188V82ZM192 80V74H201V68H209V75H201V80Z"/>
+    <path fill="#ee592c" d="M162 119V106H168V95H174V85H190V91H197V103H188V110H176V119Z"/>
+    <path fill="#ff9c32" d="M162 114V106H168V95H174V85H188V94H181V101H175V110H169V114Z"/>
+    <path fill="#ffe17c" d="M170 96H177V101H170ZM175 87H183V92H175Z"/>
   </g>
-  <circle cx="100" cy="144" r="3" fill="#43e97b"><animate attributeName="opacity" values="0.3;1;0.3" dur="2.5s" repeatCount="indefinite"/></circle>
-  <text x="100" y="172" font-family="Arial, sans-serif" font-size="8" text-anchor="middle" style="fill:var(--feat-muted)">Living, intelligent entities</text>
+  <path fill="#fc5369" d="M151 33H157V27H168V33H174V27H185V33H191V44H185V50H179V56H174V61H168V56H163V50H157V44H151Z"/>
+  <path fill="#ffabb0" d="M157 34H164V40H157Z"/>
+  <path fill="#ffbc38" d="M33 59H39V53H44V59H50V64H44V70H39V64H33Z"/>
 </svg>

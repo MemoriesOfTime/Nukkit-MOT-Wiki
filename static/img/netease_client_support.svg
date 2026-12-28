@@ -1,26 +1,53 @@
-<svg viewBox="0 0 200 200" width="200" height="200" xmlns="http://www.w3.org/2000/svg">
-  <rect width="200" height="200" rx="8" ry="8" style="fill:var(--feat-card-bg);stroke:var(--feat-line)" stroke-width="1"/>
-  <g style="stroke:var(--feat-line)" stroke-width="0.5" opacity="0.5">
-    <line x1="0" y1="60" x2="200" y2="60"/>
-    <line x1="0" y1="140" x2="200" y2="140"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="240" height="240">
+  <ellipse cx="121" cy="200" rx="96" ry="12" fill="#368e88" opacity=".14"/>
+  <rect x="9" y="65" width="222" height="127" rx="19" fill="#101f36"/>
+  <rect x="9" y="59" width="222" height="127" rx="19" fill="#243f5b" stroke="#486782" stroke-width="3"/>
+  <circle cx="17" cy="123" r="3" fill="#6588a0"/>
+  <rect x="24" y="70" width="192" height="105" rx="7" fill="#ffad80"/>
+  <path fill="#ffcb8e" d="M24 91H216V151H24Z"/>
+  <path fill="#ffe098" d="M24 111H216V142H24Z"/>
+  <path fill="#fff6bc" d="M155 82H185V112H155Z"/>
+  <path fill="#fff6dc" d="M33 97H46V91H63V96H74V101H33ZM152 108H170V101H188V105H202V111H152Z"/>
+  <path fill="#87b8a1" d="M24 142V118H35V109H47V115H57V124H67V113H80V102H96V144H133V116H153V123H167V113H179V120H188V111H203V104H216V158Z"/>
+  <path fill="#257f75" d="M24 157V132H34V121H49V132H59V125H70V137H91V148H154V130H171V138H184V126H197V119H216V158Z"/>
+  <path fill="#126059" d="M24 168V139H66V146H97V154H142V140H187V131H216V169Z"/>
+  <path fill="#53c5ad" d="M24 155H216V168Q216 175 209 175H31Q24 175 24 168Z"/>
+  <path stroke="#afedca" stroke-width="3" d="M40 164H74M84 169H110M129 161H161"/>
+  <path fill="#b54037" d="M92 99H140V119H92ZM81 124H151V153H81Z"/>
+  <path fill="#ffcb59" d="M99 102H106V114H99ZM112 102H120V114H112ZM126 102H133V114H126ZM87 130H99V143H87ZM133 130H145V143H133Z"/>
+  <path fill="#72303a" d="M106 129H126V151H106Z"/>
+  <path fill="#f76345" d="M80 125H86V151H80ZM100 125H106V151H100ZM126 125H132V151H126ZM146 125H152V151H146Z"/>
+  <path fill="#213750" d="M75 90H83V94H94V90H101V86H109V80H114V74H118V80H123V86H131V90H138V94H149V90H157V97H151V102H81V97H75ZM62 111H70V116H84V112H93V108H139V112H148V116H162V111H170V119H164V123H158V128H74V123H68V119H62Z"/>
+  <path fill="#426381" d="M87 97H145V100H87ZM76 119H156V123H76Z"/>
+  <path fill="#ffe18a" d="M80 102H152V105H80ZM73 128H159V131H73Z"/>
+  <path fill="#30445f" d="M73 149H159V155H166V159H66V155H73Z"/>
+  <path fill="#ffcf71" d="M101 149H131V154H136V159H96V154H101Z"/>
+  <path fill="#fff" opacity=".85" d="M43 131H53V142H64V152H53V163H43V152H32V142H43Z"/>
+  <path fill="#fff" opacity=".8" d="M191 128H203V140H191ZM175 140H187V152H175Z"/>
+
+  <path fill="#b7313a" d="M32 22H133V61H82L70 73 68 61H32Z"/>
+  <rect x="27" y="17" width="111" height="40" rx="8" fill="#d8343e"/>
+  <text x="82" y="44" font-family="Arial,sans-serif" font-size="22" font-weight="bold" text-anchor="middle" fill="#fff">NetEase</text>
+  <g fill="#21b88e">
+    <path d="M164 41H173V51H164Z"/>
+    <path d="M178 31H187V51H178Z">
+      <animate attributeName="opacity" values="1;.4;1;1" dur="2.4s" repeatCount="indefinite"/>
+    </path>
+    <path d="M192 21H201V51H192Z">
+      <animate attributeName="opacity" values="1;1;.35;1" dur="2.4s" repeatCount="indefinite"/>
+    </path>
   </g>
-  <text x="100" y="38" font-family="Arial, sans-serif" font-size="11" font-weight="bold" text-anchor="middle" style="fill:var(--feat-title)">NetEase Client Support</text>
-  <rect x="32" y="84" width="40" height="40" rx="5" ry="5" fill="#4facfe"/>
-  <rect x="32" y="84" width="40" height="11" rx="5" ry="5" fill="#000000" opacity="0.15"/>
-  <rect x="38" y="102" width="28" height="3" rx="1" fill="#ffffff" opacity="0.85"/>
-  <rect x="38" y="109" width="20" height="3" rx="1" fill="#ffffff" opacity="0.85"/>
-  <text x="52" y="140" font-family="Arial, sans-serif" font-size="8" text-anchor="middle" style="fill:var(--feat-muted)">Standard</text>
-  <rect x="128" y="84" width="40" height="40" rx="5" ry="5" fill="#43e97b"/>
-  <rect x="128" y="84" width="40" height="11" rx="5" ry="5" fill="#000000" opacity="0.15"/>
-  <rect x="134" y="102" width="28" height="3" rx="1" fill="#ffffff" opacity="0.85"/>
-  <rect x="134" y="109" width="20" height="3" rx="1" fill="#ffffff" opacity="0.85"/>
-  <text x="148" y="140" font-family="Arial, sans-serif" font-size="8" text-anchor="middle" style="fill:var(--feat-muted)">NetEase</text>
-  <g style="stroke:var(--feat-muted)" stroke-width="1.5" stroke-linecap="round" fill="none">
-    <line x1="78" y1="100" x2="120" y2="100"><animate attributeName="opacity" values="0.3;1;0.3" dur="2s" repeatCount="indefinite"/></line>
-    <line x1="80" y1="108" x2="122" y2="108"><animate attributeName="opacity" values="1;0.3;1" dur="2s" repeatCount="indefinite"/></line>
+
+  <path fill="#ad5d3c" d="M143 168L181 149 219 168V204L181 223 143 204Z"/>
+  <path fill="#753e37" d="M181 184L219 165V204L181 223Z"/>
+  <path fill="#de8744" d="M143 168L181 187V197L143 178Z"/>
+  <path fill="#fac45b" d="M143 168L181 149 219 168 181 187Z"/>
+  <path fill="#ffe39b" d="M157 161L167 156 205 175 195 180Z"/>
+  <path fill="#f5aa43" d="M195 180L205 175V194L200 192 195 199Z"/>
+  <path fill="#fff4c5" d="M149 186L166 194V204L149 196Z"/>
+  <g>
+    <animateTransform attributeName="transform" type="translate" values="0 0;0 -3;0 0" dur="3s" repeatCount="indefinite"/>
+    <circle cx="210" cy="162" r="21" fill="#119678" stroke="#f1fff7" stroke-width="3"/>
+    <path fill="none" stroke="#fff" stroke-width="5" d="M199 162L207 170 221 154"/>
   </g>
-  <polygon points="78,100 85,97 85,103" style="fill:var(--feat-muted)"/>
-  <polygon points="122,108 115,105 115,111" style="fill:var(--feat-muted)"/>
-  <circle r="2" fill="#4facfe"><animate attributeName="cx" values="82;118;82" dur="2.6s" repeatCount="indefinite"/><animate attributeName="cy" values="104;104;104" dur="2.6s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;0" dur="2.6s" repeatCount="indefinite"/></circle>
-  <circle r="2" fill="#43e97b"><animate attributeName="cx" values="118;82;118" dur="2.6s" begin="1.3s" repeatCount="indefinite"/><animate attributeName="cy" values="104;104;104" dur="2.6s" begin="1.3s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;0" dur="2.6s" begin="1.3s" repeatCount="indefinite"/></circle>
 </svg>

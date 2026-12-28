@@ -1,30 +1,58 @@
-<svg viewBox="0 0 200 200" width="200" height="200" xmlns="http://www.w3.org/2000/svg">
-  <rect width="200" height="200" rx="8" ry="8" style="fill:var(--feat-card-bg);stroke:var(--feat-line)" stroke-width="1"/>
-  <g style="stroke:var(--feat-line)" stroke-width="0.5" opacity="0.5">
-    <line x1="0" y1="60" x2="200" y2="60"/>
-    <line x1="0" y1="140" x2="200" y2="140"/>
-    <line x1="60" y1="0" x2="60" y2="200"/>
-    <line x1="140" y1="0" x2="140" y2="200"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="240" height="240">
+  <ellipse cx="120" cy="159" rx="71" ry="16" fill="#368e88" opacity=".14"/>
+  <g fill="none" stroke-width="6" stroke-linejoin="round">
+    <path d="M37 175V144L76 125M203 175V144L164 125M120 203V147" stroke="#219b88"/>
+    <path d="M37 175V144L76 125M203 175V144L164 125M120 203V147" stroke="#8bffce" stroke-dasharray="8 24" stroke-width="4">
+      <animate attributeName="stroke-dashoffset" from="0" to="-32" dur="1.4s" repeatCount="indefinite"/>
+    </path>
   </g>
-  <text x="100" y="38" font-family="Arial, sans-serif" font-size="11" font-weight="bold" text-anchor="middle" style="fill:var(--feat-title)">Multiple Version Support</text>
-  <line x1="35" y1="108" x2="165" y2="108" stroke="#4facfe" stroke-width="2" stroke-linecap="round"/>
-  <g fill="#4facfe">
-    <circle cx="40" cy="108" r="6"><animate attributeName="r" values="6;7.5;6" dur="3s" repeatCount="indefinite"/></circle>
-    <circle cx="73" cy="108" r="6"><animate attributeName="r" values="6;7.5;6" dur="3s" begin="0.4s" repeatCount="indefinite"/></circle>
-    <circle cx="100" cy="108" r="6"><animate attributeName="r" values="6;7.5;6" dur="3s" begin="0.8s" repeatCount="indefinite"/></circle>
-    <circle cx="127" cy="108" r="6"><animate attributeName="r" values="6;7.5;6" dur="3s" begin="1.2s" repeatCount="indefinite"/></circle>
-    <circle cx="160" cy="108" r="6"><animate attributeName="r" values="6;7.5;6" dur="3s" begin="1.6s" repeatCount="indefinite"/></circle>
+
+  <path fill="#162c48" d="M54 81H186V135L120 168 54 135Z"/>
+  <g transform="matrix(1 .5 0 1 54 81)">
+    <path fill="#436583" d="M0 8H66V29H0ZM0 33H66V54H0Z"/>
+    <path fill="#6286a2" d="M0 8H66V11H0ZM0 33H66V36H0Z"/>
+    <path fill="#182f4a" d="M6 13H60V25H6ZM6 38H60V50H6Z"/>
+    <path fill="#55f5bc" d="M10 16H16V22H10ZM10 41H16V47H10Z"/>
+    <path fill="#a1eeff" d="M20 16H26V22H20ZM20 41H26V47H20Z">
+      <animate attributeName="opacity" values="1;.32;1;1" dur="2.8s" repeatCount="indefinite"/>
+    </path>
+    <path stroke="#668ea8" stroke-width="3" d="M39 19H56M39 44H56"/>
   </g>
-  <g font-family="Arial, sans-serif" font-size="8" text-anchor="middle" style="fill:var(--feat-muted)">
-    <text x="40" y="130">1.1</text>
-    <text x="73" y="130">…</text>
-    <text x="100" y="130">1.16</text>
-    <text x="127" y="130">…</text>
-    <text x="160" y="130">Latest</text>
+  <g transform="matrix(1 -.5 0 1 120 114)">
+    <path fill="#294461" d="M0 8H66V29H0ZM0 33H66V54H0Z"/>
+    <path stroke="#142b46" stroke-width="4" d="M36 13V24M43 13V24M50 13V24M57 13V24M36 38V49M43 38V49M50 38V49M57 38V49"/>
+    <path fill="#45dccc" d="M6 16H25V21H6ZM6 41H25V46H6Z"/>
   </g>
-  <text x="100" y="170" font-family="Arial, sans-serif" font-size="8" text-anchor="middle" style="fill:var(--feat-muted)">1.1 — Latest, one server</text>
-  <circle r="2.5" fill="#43e97b">
-    <animate attributeName="cx" values="40;160;40" dur="4s" repeatCount="indefinite"/>
-    <animate attributeName="cy" values="108;108;108" dur="4s" repeatCount="indefinite"/>
-  </circle>
+
+  <path fill="#2aab73" d="M54 81L120 114V124L54 91Z"/>
+  <path fill="#13766a" d="M186 81L120 114V124L186 91Z"/>
+  <path fill="#9ce86d" d="M54 81L120 48 186 81 120 114Z"/>
+  <path fill="#6cce60" d="M66 75L78 69 90 75 78 81ZM94 95L106 89 118 95 106 101ZM137 96L149 90 161 96 149 102Z"/>
+  <path fill="#4fb566" d="M82 81L111 66 146 83 117 98Z"/>
+  <path fill="#a6573d" d="M98 57H118V85L108 90 98 85Z"/>
+  <path fill="#733f37" d="M108 62H118V85L108 90Z"/>
+  <path fill="#11775f" d="M74 42L108 25 142 42V65L108 82 74 65Z"/>
+  <path fill="#26ac64" d="M74 42L108 59V82L74 65Z"/>
+  <path fill="#63d461" d="M74 42L108 25 142 42 108 59Z"/>
+  <path fill="#9beb68" d="M84 28L108 16 132 28 108 40Z"/>
+  <path fill="#54c654" d="M84 28L108 40V57L84 45Z"/>
+  <path fill="#14935e" d="M132 28L108 40V57L132 45Z"/>
+  <path fill="#9ef673" d="M79 48L86 51V58L79 55ZM89 53L96 56V63L89 60ZM89 34L96 37V44L89 41Z"/>
+  <path stroke="#20875a" stroke-width="4" d="M151 85V70M139 90V82M78 86V79"/>
+  <path fill="#fff4a8" d="M145 64H157V74H145ZM135 76H143V84H135Z"/>
+  <path fill="#ff9947" d="M148 67H154V72H148Z"/>
+  <path fill="#28bf9d" d="M39 50H44V43H49V50H55V55H49V62H44V55H39ZM191 87H198V94H191Z"/>
+  <path fill="#ffb936" d="M164 38H171V31H176V38H183V43H176V50H171V43H164ZM32 108H39V115H32Z"/>
+
+  <rect x="6" y="166" width="62" height="35" rx="9" fill="#157772"/>
+  <rect x="6" y="162" width="62" height="35" rx="9" fill="#213b55" stroke="#46d6ad" stroke-width="2"/>
+  <rect x="89" y="191" width="62" height="35" rx="9" fill="#237daf"/>
+  <rect x="89" y="187" width="62" height="35" rx="9" fill="#213b55" stroke="#65ccff" stroke-width="2"/>
+  <rect x="172" y="166" width="62" height="35" rx="9" fill="#97602f"/>
+  <rect x="172" y="162" width="62" height="35" rx="9" fill="#213b55" stroke="#ffc657" stroke-width="2"/>
+  <g fill="#fff" font-family="monospace" font-size="19" font-weight="bold" text-anchor="middle">
+    <text x="37" y="186">1.1</text>
+    <text x="120" y="211">1.16</text>
+    <text x="203" y="186">1.26</text>
+  </g>
 </svg>

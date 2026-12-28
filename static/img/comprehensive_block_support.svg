@@ -1,114 +1,60 @@
-<svg viewBox="0 0 200 200" width="200" height="200" xmlns="http://www.w3.org/2000/svg">
-  <defs>
-    <pattern id="cb-grass-top" width="8" height="8" patternUnits="userSpaceOnUse">
-      <rect width="8" height="8" fill="#65b447"/>
-      <rect width="3" height="2" fill="#7acb55"/>
-      <rect x="5" y="3" width="3" height="3" fill="#4d9638"/>
-      <rect x="1" y="6" width="2" height="2" fill="#559f3d"/>
-    </pattern>
-    <pattern id="cb-dirt-light" width="8" height="8" patternUnits="userSpaceOnUse">
-      <rect width="8" height="8" fill="#8b5c3c"/>
-      <rect x="1" y="1" width="3" height="2" fill="#a56e48"/>
-      <rect x="5" y="4" width="3" height="2" fill="#69442e"/>
-      <rect y="7" width="2" height="1" fill="#68422c"/>
-    </pattern>
-    <pattern id="cb-dirt-dark" width="8" height="8" patternUnits="userSpaceOnUse">
-      <rect width="8" height="8" fill="#70472f"/>
-      <rect x="1" y="3" width="3" height="2" fill="#825339"/>
-      <rect x="5" width="2" height="3" fill="#583725"/>
-      <rect x="4" y="6" width="4" height="2" fill="#5d3a28"/>
-    </pattern>
-    <pattern id="cb-copper-top" width="8" height="8" patternUnits="userSpaceOnUse">
-      <rect width="8" height="8" fill="#d78359"/>
-      <rect x="1" y="1" width="3" height="2" fill="#eea071"/>
-      <rect x="5" y="4" width="3" height="3" fill="#b85e46"/>
-      <rect y="6" width="2" height="2" fill="#ef9367"/>
-    </pattern>
-    <pattern id="cb-copper-light" width="8" height="8" patternUnits="userSpaceOnUse">
-      <rect width="8" height="8" fill="#bd674b"/>
-      <rect x="1" y="1" width="2" height="3" fill="#d77d58"/>
-      <rect x="5" y="2" width="3" height="2" fill="#98513e"/>
-      <rect x="3" y="6" width="3" height="2" fill="#d17a55"/>
-    </pattern>
-    <pattern id="cb-copper-dark" width="8" height="8" patternUnits="userSpaceOnUse">
-      <rect width="8" height="8" fill="#9f533f"/>
-      <rect x="1" y="4" width="3" height="2" fill="#bd674b"/>
-      <rect x="5" y="1" width="2" height="3" fill="#7f4437"/>
-      <rect x="5" y="6" width="3" height="2" fill="#884638"/>
-    </pattern>
-    <pattern id="cb-stone-top" width="8" height="8" patternUnits="userSpaceOnUse">
-      <rect width="8" height="8" fill="#9a927f"/>
-      <rect x="1" y="1" width="3" height="2" fill="#b2aa96"/>
-      <rect x="5" y="4" width="3" height="3" fill="#777162"/>
-      <rect y="6" width="2" height="2" fill="#858070"/>
-    </pattern>
-    <pattern id="cb-stone-light" width="8" height="8" patternUnits="userSpaceOnUse">
-      <rect width="8" height="8" fill="#817b6c"/>
-      <rect x="1" y="1" width="3" height="2" fill="#999282"/>
-      <rect x="5" y="4" width="3" height="2" fill="#625e54"/>
-      <rect y="7" width="2" height="1" fill="#aaa28d"/>
-    </pattern>
-    <pattern id="cb-stone-dark" width="8" height="8" patternUnits="userSpaceOnUse">
-      <rect width="8" height="8" fill="#666157"/>
-      <rect x="1" y="4" width="3" height="2" fill="#797367"/>
-      <rect x="5" y="1" width="2" height="3" fill="#4d4a43"/>
-      <rect x="5" y="6" width="3" height="2" fill="#57534b"/>
-    </pattern>
-  </defs>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="240" height="240">
+  <ellipse cx="120" cy="199" rx="85" ry="17" fill="#368e88" opacity=".14"/>
 
-  <rect width="200" height="200" rx="8" ry="8" style="fill:var(--feat-card-bg);stroke:var(--feat-line)" stroke-width="1"/>
-  <g style="stroke:var(--feat-line)" stroke-width="0.5" opacity="0.5">
-    <line x1="0" y1="60" x2="200" y2="60"/>
-    <line x1="0" y1="140" x2="200" y2="140"/>
-    <line x1="60" y1="0" x2="60" y2="200"/>
-    <line x1="140" y1="0" x2="140" y2="200"/>
+  <path fill="#99e664" d="M66 79L120 52 174 79 120 106Z"/>
+  <path fill="#64c65d" d="M78 79L102 67 126 79 102 91ZM115 96L126 90 136 95 125 101Z"/>
+  <path fill="#238356" d="M85 80V66H91V73H96V61H102V80ZM109 75V48H114V75Z"/>
+  <path fill="#ff6354" d="M102 49V39H109V44H114V39H121V49L112 54Z"/>
+  <path fill="#ffb836" d="M42 38H49V31H55V38H62V44H55V51H49V44H42Z"/>
+
+  <path fill="#a4b3c3" d="M12 106L66 79 120 106 66 133Z"/>
+  <path fill="#788da3" d="M12 106L66 133V192L12 165Z"/>
+  <g transform="matrix(1 .5 0 1 12 106)">
+    <path fill="#586e88" d="M0 17H54V20H0ZM0 37H54V40H0ZM19 0H22V17H19ZM35 20H38V37H35ZM19 40H22V59H19Z"/>
+    <path stroke="#a4b8c7" stroke-width="3" d="M0 2H19M22 2H54M0 22H35M38 22H54M0 42H19M22 42H54"/>
   </g>
-  <text x="100" y="38" font-family="Courier New, monospace" font-size="9.5" font-weight="bold" text-anchor="middle" letter-spacing="-0.4" style="fill:var(--feat-title)">COMPREHENSIVE BLOCK SUPPORT</text>
-
-  <g transform="translate(100 105)" shape-rendering="crispEdges" stroke="#252019" stroke-width="1.5" stroke-linejoin="miter">
-    <!-- Grass block: familiar terrain support. -->
-    <g transform="translate(-43 8)">
-      <path d="M0-23 27-10 0 4-27-10Z" fill="url(#cb-grass-top)"/>
-      <path d="M-27-10 0 4V35L-27 21Z" fill="url(#cb-dirt-light)"/>
-      <path d="M27-10 0 4V35L27 21Z" fill="url(#cb-dirt-dark)"/>
-      <path d="M-26-9 0 4V11L-26-2Z" fill="#58a83e" stroke="none"/>
-      <path d="M26-9 0 4V11L26-2Z" fill="#438431" stroke="none"/>
-      <path d="M-21-5-17-3V1L-21-1ZM-10 1-6 3V7L-10 5ZM7 1 11-1V3L7 5ZM18-5 22-7V-3L18-1Z" fill="#79c653" stroke="none"/>
-    </g>
-
-    <!-- Copper block: newer variants and changing block states. -->
-    <g transform="translate(0 -7)">
-      <path d="M0-23 27-10 0 4-27-10Z" fill="url(#cb-copper-top)"/>
-      <path d="M-27-10 0 4V35L-27 21Z" fill="url(#cb-copper-light)"/>
-      <path d="M27-10 0 4V35L27 21Z" fill="url(#cb-copper-dark)"/>
-      <g fill="#49a99a" stroke="none">
-        <path d="M-20-5-13-2V4L-20 1ZM-8 3-2 6V12L-8 9ZM5-1 12-5V2L5 6ZM16 7 22 4V11L16 14Z"/>
-        <path d="M-17 13-10 16V22L-17 19ZM8 18 15 14V21L8 25Z"/>
-        <animate attributeName="opacity" values="0.2;1;0.2" dur="4.5s" repeatCount="indefinite"/>
-      </g>
-    </g>
-
-    <!-- Functional block: interaction, block entities, and redstone. -->
-    <g transform="translate(43 8)">
-      <path d="M0-23 27-10 0 4-27-10Z" fill="url(#cb-stone-top)"/>
-      <path d="M-27-10 0 4V35L-27 21Z" fill="url(#cb-stone-light)"/>
-      <path d="M27-10 0 4V35L27 21Z" fill="url(#cb-stone-dark)"/>
-      <path d="M6 8 21 1V17L6 25Z" fill="#393733" stroke="#282622" stroke-width="1"/>
-      <path d="M9 10 18 6V9L9 13ZM9 16 18 12V15L9 19Z" fill="#b3aa91" stroke="none"/>
-      <rect x="-19" y="6" width="5" height="5" transform="skewY(27)" fill="#d54735" stroke="none">
-        <animate attributeName="fill" values="#642b28;#ff5b45;#642b28" dur="2s" repeatCount="indefinite"/>
-      </rect>
-    </g>
+  <g transform="matrix(1 -.5 0 1 174 133)">
+    <path fill="#175561" d="M0 0H54V59H0Z"/>
+    <path fill="#289082" stroke="#1e6868" stroke-width="2" d="M1 1H26V28H1ZM28 1H53V28H28ZM1 30H26V57H1ZM28 30H53V57H28Z"/>
+    <path stroke="#61d0a3" stroke-width="3" d="M3 5H23M30 5H50M3 34H23M30 34H50"/>
+    <path fill="#ab6945" d="M5 9H12V16H5ZM35 15H46V24H35ZM15 44H22V51H15ZM40 40H49V47H40Z"/>
   </g>
 
-  <g transform="translate(100 166)" shape-rendering="crispEdges">
-    <rect x="-39" y="-3" width="6" height="6" fill="#4facfe"/>
-    <path d="M-29-1H29V2H-29Z" fill="#4facfe"/>
-    <path d="M-21-1H-15V2H-21ZM-7-1H-1V2H-7ZM7-1H13V2H7ZM21-1H27V2H21Z" style="fill:var(--feat-card-bg)"/>
-    <rect x="33" y="-3" width="6" height="6" fill="#43e97b"/>
-    <rect y="-3" width="6" height="6" fill="#f9c74f">
-      <animate attributeName="x" values="-29;23;-29" dur="3s" repeatCount="indefinite"/>
-    </rect>
+  <path fill="#7d98af" d="M66 133L120 106 174 133 120 160Z"/>
+  <path fill="#4c6581" d="M66 133L120 160V219L66 192Z"/>
+  <path fill="#2b415d" d="M174 133L120 160V219L174 192Z"/>
+  <path fill="#405670" d="M66 145L80 152V165L66 158ZM96 185L112 193V207L96 199ZM149 153L164 145V158L149 166ZM124 191L138 184V197L124 204Z"/>
+  <g fill="#32dadb" stroke="#223a58" stroke-width="2">
+    <path transform="matrix(1 .5 0 1 66 133)" d="M6 6H18V16H6ZM27 14H44V23H38V30H27ZM10 32H22V45H10ZM38 40H48V51H38Z"/>
+    <path transform="matrix(1 -.5 0 1 120 160)" d="M8 13H20V26H8ZM30 6H43V16H30ZM23 32H36V39H44V48H23ZM6 44H15V53H6Z"/>
   </g>
-  <text x="100" y="184" font-family="Courier New, monospace" font-size="7.5" text-anchor="middle" style="fill:var(--feat-muted)">PLACE  INTERACT  UPDATE  REDSTONE</text>
+  <path fill="#a3ffff" d="M74 144L81 147V151L74 148ZM95 164L106 169V173L95 168ZM130 170L138 166V170L130 174ZM145 181L153 177V182L145 186Z"/>
+
+  <path fill="none" stroke="#8e3540" stroke-width="9" d="M66 106L120 133 161 112"/>
+  <path fill="#693936" d="M120 47L174 20 228 47V106L174 133 120 106Z"/>
+  <path fill="#9b5031" d="M120 47L174 20 228 47 174 74Z"/>
+  <path fill="#442d38" d="M174 74L228 47V106L174 133Z"/>
+  <path fill="#b96331" d="M130 47L174 25 218 47 174 69ZM125 55L169 77V125L125 103ZM179 77L223 55V103L179 125Z">
+    <animate attributeName="fill" values="#ffac30;#b96331;#ffac30;#ffac30" keyTimes="0;.54;.79;1" calcMode="discrete" dur="5s" repeatCount="indefinite"/>
+  </path>
+  <g>
+    <animate attributeName="opacity" values="1;0;1;1" keyTimes="0;.54;.79;1" calcMode="discrete" dur="5s" repeatCount="indefinite"/>
+    <path fill="none" stroke="#ff4940" stroke-width="6" d="M66 105L120 132 148 118"/>
+    <path fill="#ffaba0" d="M111 131L120 127 129 131 120 136Z"/>
+    <path fill="#ffea6b" d="M138 47L174 29 210 47 174 65ZM129 61L165 79V117L129 99ZM183 79L219 61V99L183 117Z"/>
+    <path fill="#fffbc5" d="M150 47L174 35 198 47 174 59ZM136 73L157 83V105L136 95ZM190 83L211 73V95L190 105Z"/>
+    <path stroke="#ffb433" stroke-width="5" d="M128 27L118 16M174 13V2M220 27L230 16"/>
+  </g>
+  <path fill="#99552f" d="M144 37L151 33 204 60 197 64ZM144 60L197 33 204 37 151 64ZM143 65L151 69V119L143 115ZM199 68L207 64V114L199 118Z"/>
+  <path fill="#85412c" d="M123 75L170 98V106L123 83ZM178 98L225 75V83L178 106Z"/>
+
+  <path fill="#364059" d="M34 101L62 87 95 103V113L67 127 34 111Z"/>
+  <path fill="#637990" d="M34 101L62 87 95 103 67 117Z"/>
+  <g>
+    <animateTransform attributeName="transform" type="rotate" values="0 65 102;-55 65 102;0 65 102;0 65 102" keyTimes="0;.54;.79;1" calcMode="discrete" dur="5s" repeatCount="indefinite"/>
+    <path stroke="#673d35" stroke-width="11" d="M65 103L85 63"/>
+    <path stroke="#ffbc54" stroke-width="5" d="M63 100L83 62"/>
+    <path fill="#bd4036" d="M72 63L83 53 98 61 94 73 82 80 68 73Z"/>
+    <path fill="#ff6545" d="M72 63L83 53 98 61 85 70Z"/>
+  </g>
 </svg>

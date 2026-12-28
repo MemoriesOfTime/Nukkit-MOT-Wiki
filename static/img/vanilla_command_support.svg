@@ -1,21 +1,42 @@
-<svg viewBox="0 0 200 200" width="200" height="200" xmlns="http://www.w3.org/2000/svg">
-  <rect width="200" height="200" rx="8" ry="8" style="fill:var(--feat-card-bg);stroke:var(--feat-line)" stroke-width="1"/>
-  <g style="stroke:var(--feat-line)" stroke-width="0.5" opacity="0.5">
-    <line x1="0" y1="60" x2="200" y2="60"/>
-    <line x1="0" y1="140" x2="200" y2="140"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="240" height="240">
+  <ellipse cx="120" cy="209" rx="89" ry="11" fill="#368e88" opacity=".14"/>
+  <path fill="#74d9fe" d="M27 148V95H41V64H62V46H84V30H161V40H185V54H201V84H213V148Z"/>
+  <path fill="#a1e7fa" d="M41 95V64H201V95Z"/>
+  <path fill="#cef5eb" d="M41 85H201V119H41Z"/>
+  <g>
+    <animateTransform attributeName="transform" type="translate" values="0 0;0 -10;0 0" dur="6s" repeatCount="indefinite"/>
+    <path fill="#ffda54" d="M101 52H151V102H101Z"/>
+    <path fill="#ffab33" d="M101 93H143V52H151V102H101Z"/>
+    <path fill="#fff6a2" d="M106 57H137V63H112V88H106Z"/>
+    <path fill="#ffbf39" d="M122 27H130V43H122ZM76 73H92V81H76ZM160 73H176V81H160ZM85 39H93V46H100V53H92V46H85ZM156 44H164V36H172V44H164V52H156Z"/>
   </g>
-  <text x="100" y="38" font-family="Arial, sans-serif" font-size="11" font-weight="bold" text-anchor="middle" style="fill:var(--feat-title)">Vanilla Command Support</text>
-  <rect x="30" y="62" width="140" height="86" rx="6" ry="6" style="fill:var(--feat-surface);stroke:var(--feat-line)" stroke-width="1"/>
-  <circle cx="40" cy="74" r="2" fill="#dbdbdb"/>
-  <circle cx="48" cy="74" r="2" fill="#dbdbdb"/>
-  <circle cx="56" cy="74" r="2" fill="#dbdbdb"/>
-  <line x1="30" y1="84" x2="170" y2="84" style="stroke:var(--feat-line)" stroke-width="0.5"/>
-  <g font-family="Courier New, monospace" font-size="9">
-    <text x="40" y="100" style="fill:var(--feat-muted)">&gt;</text>
-    <text x="48" y="100" fill="#4facfe">/time set day</text>
-    <text x="40" y="118" style="fill:var(--feat-muted)">&gt;</text>
-    <text x="48" y="118" fill="#4facfe">/give @p diamond</text>
-    <text x="40" y="136" style="fill:var(--feat-muted)">&gt;</text>
-    <text x="48" y="136" fill="#43e97b"><animate attributeName="opacity" values="1;0;1" dur="1s" repeatCount="indefinite"/>▌</text>
+  <g>
+    <animateTransform attributeName="transform" type="translate" values="0 0;8 0;0 0" dur="8s" repeatCount="indefinite"/>
+    <path fill="#84cbed" d="M10 63H22V50H52V59H65V79H10ZM162 58H178V47H204V55H220V75H162Z"/>
+    <path fill="#fff" d="M14 67H26V54H48V63H61V72H14ZM166 62H182V51H200V59H216V69H166Z"/>
   </g>
+  <path fill="#6aaec2" d="M28 144V107H43V94H55V81H75V94H88V106H104V116H128V104H146V92H159V81H179V94H192V106H211V144Z"/>
+  <path fill="#487ca0" d="M65 82H75V94H88V106H104V116H116V137H65ZM169 82H179V94H192V106H211V124H169Z"/>
+  <path fill="#edfffb" d="M46 93H55V81H75V93H83V99H70V94H59V99H46ZM150 92H159V81H179V94H186V99H174V94H163V99H150Z"/>
+  <path fill="#3b9e87" d="M27 142V111H61V104H78V115H98V122H143V110H165V104H181V113H213V148Z"/>
+  <path fill="#5fcaff" d="M84 121H156V156H84Z"/>
+  <path fill="#b1f9ff" d="M108 126H127V130H108ZM123 136H144V140H123ZM94 141H113V146H94Z"/>
+  <path fill="#99e660" d="M18 153V126H76V132H98V139H111V153ZM136 153V144H149V135H133V129H153V122H220V153Z"/>
+  <path fill="#48bd62" d="M18 136H74V141H91V155H18ZM156 138H181V132H220V155H156Z"/>
+  <path fill="#864838" d="M40 109H52V139H40ZM180 94H195V134H180Z"/>
+  <path fill="#12745d" d="M19 119V104H29V92H39V80H53V92H63V104H73V119ZM157 114V98H169V83H180V71H195V83H206V98H217V114Z"/>
+  <path fill="#22ac69" d="M19 113V104H29V92H39V80H50V92H44V104H37V113ZM157 107V98H169V83H180V71H192V83H184V98H176V107Z"/>
+  <path fill="#116051" d="M68 131V119H76V109H86V119H94V131ZM200 136V124H207V113H217V124H225V136Z"/>
+
+  <rect x="10" y="145" width="220" height="64" rx="11" fill="#142940"/>
+  <rect x="10" y="141" width="220" height="62" rx="11" fill="#436583"/>
+  <rect x="15" y="158" width="210" height="40" rx="6" fill="#172d46"/>
+  <path fill="#ff7d7c" d="M22 147H29V154H22Z"/>
+  <path fill="#ffcd54" d="M35 147H42V154H35Z"/>
+  <path fill="#64f2aa" d="M48 147H55V154H48Z"/>
+  <path d="M26 172L33 178 26 184" fill="none" stroke="#6ef5ba" stroke-width="3.5"/>
+  <text x="43" y="184" fill="#fff" font-family="monospace" font-weight="bold" font-size="18" textLength="144" lengthAdjust="spacingAndGlyphs"><tspan fill="#72f4be">/time</tspan> set <tspan fill="#ffda65">day</tspan></text>
+  <path fill="#72f4be" d="M195 169H204V187H195Z">
+    <animate attributeName="opacity" values="1;0;1" calcMode="discrete" keyTimes="0;.55;1" dur="1.4s" repeatCount="indefinite"/>
+  </path>
 </svg>

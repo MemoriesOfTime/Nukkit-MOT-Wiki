@@ -1,22 +1,53 @@
-<svg viewBox="0 0 200 200" width="200" height="200" xmlns="http://www.w3.org/2000/svg">
-  <rect width="200" height="200" rx="8" ry="8" style="fill:var(--feat-card-bg);stroke:var(--feat-line)" stroke-width="1"/>
-  <g style="stroke:var(--feat-line)" stroke-width="0.5" opacity="0.5">
-    <line x1="0" y1="60" x2="200" y2="60"/>
-    <line x1="0" y1="140" x2="200" y2="140"/>
-    <line x1="60" y1="0" x2="60" y2="200"/>
-    <line x1="140" y1="0" x2="140" y2="200"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="240" height="240">
+  <ellipse cx="119" cy="175" rx="58" ry="13" opacity=".14" fill="#368e88"/>
+  <g stroke-width="6" stroke-linejoin="round" fill="none">
+    <path d="M87 96H54V58M140 92H186V54M89 149H49V187M139 154H194V188" stroke="#249f93"/>
+    <path d="M87 96H54V58M140 92H186V54M89 149H49V187M139 154H194V188" stroke="#7dffcb" stroke-width="4" stroke-dasharray="8 21">
+      <animate attributeName="stroke-dashoffset" from="0" to="-29" dur="1.6s" repeatCount="indefinite"/>
+    </path>
   </g>
-  <text x="100" y="38" font-family="Arial, sans-serif" font-size="11" font-weight="bold" text-anchor="middle" style="fill:var(--feat-title)">Rich Plugin API</text>
-  <text x="100" y="60" font-family="Courier New, monospace" font-size="12" font-weight="bold" text-anchor="middle" style="fill:var(--feat-line)">&lt;/&gt;</text>
-  <g transform="translate(100, 116)">
-    <rect x="-34" y="-32" width="32" height="32" rx="4" ry="4" fill="#4facfe"><animate attributeName="opacity" values="0.7;1;0.7" dur="3s" repeatCount="indefinite"/></rect>
-    <rect x="2" y="-32" width="32" height="32" rx="4" ry="4" fill="#43e97b"><animate attributeName="opacity" values="1;0.7;1" dur="3s" begin="0.5s" repeatCount="indefinite"/></rect>
-    <rect x="-34" y="4" width="32" height="32" rx="4" ry="4" fill="#8c8c8c"><animate attributeName="opacity" values="0.7;1;0.7" dur="3s" begin="1s" repeatCount="indefinite"/></rect>
-    <rect x="2" y="4" width="32" height="32" rx="4" ry="4" style="fill:var(--feat-surface);stroke:var(--feat-line)" stroke-width="1"><animate attributeName="opacity" values="1;0.7;1" dur="3s" begin="1.5s" repeatCount="indefinite"/></rect>
-    <text x="-18" y="-12" font-family="Arial, sans-serif" font-size="10" font-weight="bold" text-anchor="middle" fill="#ffffff">E</text>
-    <text x="18" y="-12" font-family="Arial, sans-serif" font-size="10" font-weight="bold" text-anchor="middle" fill="#ffffff">F</text>
-    <text x="-18" y="24" font-family="Arial, sans-serif" font-size="10" font-weight="bold" text-anchor="middle" fill="#ffffff">S</text>
-    <text x="18" y="24" font-family="Arial, sans-serif" font-size="10" font-weight="bold" text-anchor="middle" style="fill:var(--feat-muted)">C</text>
+  <g transform="rotate(-9 120 120)">
+    <path fill="#4b359d" d="M69 82H158V116C187 100 190 156 158 139V175H127C140 147 91 145 103 175H69V140C99 155 99 101 69 116Z"/>
+    <path fill="#9765f6" stroke="#b48aff" stroke-width="3" stroke-linejoin="round" d="M69 75H103C86 42 144 42 127 75H158V107C190 91 190 148 158 132V166H127C144 134 86 134 103 166H69V132C101 148 101 91 69 107Z"/>
+    <path stroke="#dac4ff" stroke-width="3" fill="none" d="M74 95V81H95M108 65Q109 56 119 58"/>
+    <path fill="none" stroke="#fff" stroke-width="7" stroke-linejoin="round" d="M108 105L96 117 108 129M133 105L145 117 133 129M125 98L115 136"/>
   </g>
-  <text x="100" y="182" font-family="Arial, sans-serif" font-size="8" text-anchor="middle" style="fill:var(--feat-muted)">Events · Forms · Scoreboard · Custom</text>
+
+  <path fill="#d57825" d="M42 21H71V31L54 49H75V57L26 90V81L37 60H15V53Z"/>
+  <path fill="#ffcb3a" d="M42 17H71L50 44H75L26 82 38 54H15Z"/>
+  <path fill="#fff399" d="M44 21H54L34 49H24Z"/>
+  <path fill="#ffc347" d="M12 21H18V15H23V21H29V26H23V32H18V26H12ZM205 102H211V96H216V102H222V107H216V113H211V107H205Z"/>
+
+  <rect x="153" y="18" width="73" height="56" rx="7" fill="#1f425e"/>
+  <rect x="153" y="14" width="73" height="55" rx="7" fill="#ebfaff" stroke="#397798" stroke-width="3"/>
+  <path fill="#397798" d="M153 20Q153 14 160 14H219Q226 14 226 20V28H153Z"/>
+  <path stroke="#bceeff" stroke-width="4" d="M161 21H176M213 21H219"/>
+  <path fill="#1eb78a" d="M161 34H175V47H161ZM161 51H175V64H161Z"/>
+  <path stroke="#fff" stroke-width="2.5" fill="none" d="M163 40L167 44 173 37M163 57L167 61 173 54"/>
+  <path stroke="#60839b" stroke-width="5" d="M181 41H216M181 58H207"/>
+
+  <g transform="translate(-5 6)">
+    <path fill="#1ba3b4" stroke="#234661" stroke-width="4" d="M25 193L58 160H75V177L42 210Z"/>
+    <path fill="#5ff6d5" d="M28 193L59 162H73L35 200Z"/>
+    <path fill="#caffef" d="M33 191L59 165H65L36 194Z"/>
+    <path stroke="#70444a" stroke-width="10" d="M35 199L15 219"/>
+    <path fill="#ffbc36" stroke="#8b4934" stroke-width="3" d="M14 188V180H24L55 211V220H46L40 207 27 194ZM10 217L17 210 24 217 17 224Z"/>
+    <path fill="#ff6242" d="M27 199L34 192 41 199 34 206Z"/>
+  </g>
+  <path fill="#35d7be" d="M17 146H23V140H28V146H34V151H28V157H23V151H17Z"/>
+
+  <g transform="translate(7 4)">
+    <path fill="#305676" d="M150 196H175V175H201V204H226V222H150Z"/>
+    <path fill="#6093ad" d="M150 191H175V216H150Z"/>
+    <path fill="#2dbd97" d="M175 177H201V216H175Z"/>
+    <path fill="#497493" d="M201 199H226V216H201Z"/>
+    <path stroke="#91ddd4" stroke-width="4" d="M150 193H175M201 201H226M175 179H201"/>
+    <g>
+      <animateTransform attributeName="transform" type="translate" values="0 0;0 -5;0 0" dur="3s" repeatCount="indefinite"/>
+      <path fill="none" stroke="#e28426" stroke-width="5" d="M181 141H163V151L171 159H182M195 141H213V151L205 159H194"/>
+      <path fill="#ffba32" d="M173 135H203V155L193 164H191V170H199V175H177V170H185V164H183L173 155Z"/>
+      <path fill="#ffdc57" d="M173 135H190V162H183L173 153Z"/>
+      <path fill="#fff3ad" d="M177 140H182V152H177Z"/>
+    </g>
+  </g>
 </svg>
