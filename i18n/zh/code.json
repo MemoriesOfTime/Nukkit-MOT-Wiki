@@ -72,6 +72,24 @@
   "homepage.showcase.mobs.caption": {
     "message": "内置自然行为逻辑，让动物们在村庄里自在漫步。"
   },
+  "homepage.showcase.biomes": {
+    "message": "3D 群系"
+  },
+  "homepage.showcase.biomes.caption": {
+    "message": "3D 群系按高度垂直分层，黑森林之下藏着繁茂洞穴。"
+  },
+  "homepage.showcase.darkForest": {
+    "message": "黑森林"
+  },
+  "homepage.showcase.lushCaves": {
+    "message": "繁茂洞穴"
+  },
+  "homepage.showcase.structures": {
+    "message": "结构生成"
+  },
+  "homepage.showcase.structures.caption": {
+    "message": "雪原村庄与沙漠神殿自然生成，更多原版结构等你探索。"
+  },
   "homepage.showcase.pause": {
     "message": "暂停背景视频"
   },

@@ -8,6 +8,7 @@ const portrait = require('./mot-portrait.mp4').default;
 
 // Both edits have a keyframe at the start of each five-second scene.
 const sceneSeconds = 5;
+const biomeScene = 5;
 const scenes = [
   {
     name: translate({id: 'homepage.showcase.blocks', message: 'Vanilla blocks'}),
@@ -42,6 +43,20 @@ const scenes = [
     caption: translate({
       id: 'homepage.showcase.mobs.caption',
       message: 'Built-in natural behavior lets animals roam freely through the village.',
+    }),
+  },
+  {
+    name: translate({id: 'homepage.showcase.biomes', message: '3D biomes'}),
+    caption: translate({
+      id: 'homepage.showcase.biomes.caption',
+      message: '3D biomes shift with altitude, hiding lush caves beneath a dark forest.',
+    }),
+  },
+  {
+    name: translate({id: 'homepage.showcase.structures', message: 'Structures'}),
+    caption: translate({
+      id: 'homepage.showcase.structures.caption',
+      message: 'Snowy villages and desert temples generate naturally as you explore.',
     }),
   },
 ];
@@ -122,9 +137,21 @@ function WorldFormats() {
   );
 }
 
+function BiomeLabel({underground}: {underground: boolean}) {
+  return (
+    <div className={styles.biome}>
+      <span>Y {underground ? 10 : 82}</span>
+      {underground
+        ? translate({id: 'homepage.showcase.lushCaves', message: 'Lush Caves'})
+        : translate({id: 'homepage.showcase.darkForest', message: 'Dark Forest'})}
+    </div>
+  );
+}
+
 export default function HeroShowcase() {
   const {video, src, enabled, setEnabled, failed, setFailed} = useShowcasePlayback();
   const [active, setActive] = useState(0);
+  const [underground, setUnderground] = useState(false);
   const toggleLabel = enabled
     ? translate({id: 'homepage.showcase.pause', message: 'Pause background video'})
     : translate({id: 'homepage.showcase.play', message: 'Play background video'});
@@ -157,12 +184,16 @@ export default function HeroShowcase() {
         preload="none"
         aria-hidden="true"
         onError={() => setFailed(true)}
-        onTimeUpdate={({currentTarget}) => {
-          const index = Math.floor(currentTarget.currentTime / sceneSeconds);
+        onTimeUpdate={({currentTarget: {currentTime}}) => {
+          const index = Math.floor(currentTime / sceneSeconds);
           setActive(Math.min(index, scenes.length - 1));
+          if (index === biomeScene) {
+            setUnderground(currentTime % sceneSeconds >= sceneSeconds / 2);
+          }
         }}
       />
       {active === 2 && <WorldFormats />}
+      {active === biomeScene && <BiomeLabel underground={underground} />}
       {src && (
         <div className={styles.controls}>
           <div key={active} className={styles.caption}>

@@ -99,6 +99,24 @@
   "homepage.showcase.mobs.caption": {
     "message": "Встроенное поведение позволяет животным свободно гулять по деревне."
   },
+  "homepage.showcase.biomes": {
+    "message": "3D-биомы"
+  },
+  "homepage.showcase.biomes.caption": {
+    "message": "3D-биомы меняются с высотой — под тёмным лесом скрываются пышные пещеры."
+  },
+  "homepage.showcase.darkForest": {
+    "message": "Тёмный лес"
+  },
+  "homepage.showcase.lushCaves": {
+    "message": "Пышные пещеры"
+  },
+  "homepage.showcase.structures": {
+    "message": "Структуры"
+  },
+  "homepage.showcase.structures.caption": {
+    "message": "Снежные деревни и пустынные храмы генерируются сами — исследуйте мир."
+  },
   "homepage.showcase.pause": {
     "message": "Приостановить фоновое видео"
   },

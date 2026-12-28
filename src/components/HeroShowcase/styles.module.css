@@ -13,7 +13,7 @@
   position: absolute;
   left: var(--hero-gutter);
   bottom: 2rem;
-  width: min(46rem, 78%);
+  width: min(56rem, 78%);
 }
 
 .caption {
@@ -89,6 +89,22 @@
 
 .toggle:hover {
   background: rgb(255 255 255 / 20%);
+}
+
+.biome {
+  position: absolute;
+  top: clamp(1.25rem, 5vh, 4rem);
+  right: var(--hero-gutter);
+  padding: 0.55rem 1rem;
+  background: rgb(6 19 29 / 85%);
+  border-left: 3px solid #5eebaf;
+  font-weight: 600;
+}
+
+.biome span {
+  margin-right: 0.875rem;
+  font-family: var(--ifm-font-family-monospace);
+  color: #76f2ba;
 }
 
 .formats {
@@ -180,6 +196,7 @@
   .caption {
     font-size: 0.95rem;
     line-height: 1.4;
+    text-wrap: balance;
     gap: 0.75rem;
     margin-bottom: 0.5rem;
   }
@@ -202,5 +219,11 @@
 
   .track .toggle {
     margin-left: 0.25rem;
+  }
+}
+
+@media (max-width: 360px) {
+  .caption span {
+    display: none;
   }
 }
