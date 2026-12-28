@@ -28,7 +28,7 @@ const languageRedirectScript = `(function () {
 const config: Config = {
   title: 'Nukkit Memories Of Time',
   tagline: 'A Minecraft server with multiple versions, built-in AI entities, and extensive plugin compatibility.',
-  favicon: 'images/favicon.ico',
+  favicon: 'images/favicon-4daa08d1.png',
 
   // Set the production url of your site here
   url: 'https://www.nukkit-mot.com',
@@ -136,7 +136,9 @@ const config: Config = {
       title: 'Nukkit-MOT',
       logo: {
         alt: 'Memories Of Time Logo',
-        src: 'images/logo.png',
+        src: 'images/logo-bcc30d3c.webp',
+        width: 32,
+        height: 32,
       },
       items: [
         {
