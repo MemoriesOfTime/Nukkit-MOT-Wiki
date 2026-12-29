@@ -12,6 +12,7 @@ import DefaultPortsGrid from '@site/src/components/DefaultPortsGrid';
 import ChunkDeliveryDemo from '@site/src/components/ChunkDeliveryDemo';
 import ChunkCacheSizing from '@site/src/components/ChunkCacheSizing';
 import SubChunkBudgetDemo from '@site/src/components/SubChunkBudgetDemo';
+import ParallelLevelTickDemo from '@site/src/components/ParallelLevelTickDemo';
 
 # nukkit-mot.yml
 
@@ -161,6 +162,50 @@ LevelDB 自动压缩任务运行的频率
 启用 Spark 用于性能分析
 
 详见：https://spark.lucko.me/docs
+
+### `parallel-level-tick`
+| 数据类型    | 默认值 |
+|---------|-----|
+| Boolean | off |
+
+启用世界并行 tick（实验性功能）
+
+每个已加载的世界会在独立线程（`Level Thread - <世界名>`）中运行各自的 20 TPS 游戏循环，而不再全部在服务器主线程中串行 tick，可提升多核 CPU 上的多世界性能
+
+<ParallelLevelTickDemo
+    labelOn="开"
+    labelOff="关"
+    modeSerial="主线程串行"
+    modeParallel="多世界并行"
+    descSerial="所有世界在主线程依次 tick，各世界耗时叠加并共同竞争 50 ms 预算。"
+    descParallel="每个世界在独立的 GameLoop 线程中并发 tick，单个高负载世界不再拖慢主线程或其他世界。"
+    labelWorldLoad="主世界耗时"
+    labelMainThread="主线程"
+    labelMainSub="网络 / 调度器 / 命令"
+    labelLevelThread="独立世界线程"
+    labelOnMain="在主线程运行"
+    labelBudget="50 ms (20 TPS)"
+    labelIdle="未启用"
+    labelLegendMain="主线程"
+    labelStatMain="主线程"
+    labelStatOthers="nether / the_end"
+    labelStatThreads="tick 线程数"
+    caption="示意耗时：主线程 4 ms，nether 18 ms，the_end 14 ms（未计入 auto-tick-rate 降频）。切换开关或将主世界耗时拉过 50 ms，可观察卡顿隔离效果。"
+/>
+
+启用后：
+
+- 世界 tick、绑定到世界的玩家游戏数据包处理、各世界的区块网络更新、区块垃圾回收和自动保存均在各自的世界线程中执行
+- 全局生命周期与权限类命令（如 `/stop`、`/reload`、`/world`、`/op`、`/ban`、`/whitelist`、`/difficulty`）会自动转发回主线程执行
+- 每个世界仍独立遵循 [`auto-tick-rate`](#auto-tick-rate)、[`base-tick-rate`](#base-tick-rate) 与 [`auto-tick-rate-limit`](#auto-tick-rate-limit)
+- `/status` 会在每个世界的状态行末尾附加 `[Parallel TPS: ... MSPT: ...]`
+- 开启 [`thread-watchdog`](#thread-watchdog) 时，看门狗也会按 [`thread-watchdog-tick`](#thread-watchdog-tick) 阈值监控并行世界线程；由于单个世界线程卡死仅影响其自身世界，看门狗只会输出警告与该线程的堆栈信息，不会强制终止整个服务器（且在世界存档进行中会跳过卡死告警）
+
+:::warning
+该功能仍处于实验阶段。世界 tick 或世界内数据包处理过程中触发的世界、实体与玩家事件会在对应世界线程而非主线程中执行（`Server#isPrimaryThread()` 返回 `false`，`Server#isLevelThread()` 与 `Level#isOwnThread()` 返回 `true`）。
+
+假定所有游戏事件都在主线程执行，或在多个世界间共享未同步可变状态的插件可能出现异常。请在生产环境启用前先结合自身插件集进行测试。
+:::
 
 ## network-settings（网络设置） {#network-settings}
 

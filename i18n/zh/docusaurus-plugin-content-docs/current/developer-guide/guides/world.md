@@ -321,6 +321,10 @@ level.addParticleEffect(pos, ParticleEffect.ENDROD);
 1. 异步线程只做慢 I/O 或纯计算
 2. 真正访问 `Level`、`Player`、`Entity`、区块数据前，切回主线程
 
+:::note 世界并行 tick
+启用 [`parallel-level-tick`](../../user-guide/server-config/nukkit-mot-yml.mdx#parallel-level-tick) 后，每个世界由各自的世界线程而不是服务器主线程持有。请使用 `level.isOwnThread()` 判断当前是否处于该世界的所属线程，并通过 `level.scheduleSyncTask(...)`（或 `level.scheduleSyncTaskAndWait(...)`）将世界修改投递到对应线程执行——这两种方式在并行 tick 关闭时同样安全可用。
+:::
+
 ### 2. 误以为“区块已加载”就等于“区块可安全使用”
 
 `loadChunk()` 只能保证区块对象被加载进来。对于新区域，地形生成和 populate 可能还没完成，最好额外检查：

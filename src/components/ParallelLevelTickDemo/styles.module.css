@@ -1,0 +1,364 @@
+.demo {
+    border: 1px solid var(--ifm-color-emphasis-300);
+    border-radius: 8px;
+    padding: 12px 16px;
+    margin: 16px 0;
+    background: var(--ifm-background-surface-color);
+}
+
+.topRow {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px 24px;
+    margin-bottom: 10px;
+}
+
+/* switch */
+.toggleRow {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+    user-select: none;
+}
+
+.switch {
+    position: relative;
+    display: inline-block;
+    width: 44px;
+    height: 24px;
+    flex-shrink: 0;
+}
+
+.switch input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+}
+
+.slider {
+    position: absolute;
+    inset: 0;
+    border-radius: 24px;
+    background: var(--ifm-color-emphasis-400);
+    transition: background 0.3s;
+}
+
+.slider::before {
+    content: '';
+    position: absolute;
+    width: 18px;
+    height: 18px;
+    left: 3px;
+    top: 3px;
+    border-radius: 50%;
+    background: #fff;
+    transition: transform 0.3s;
+}
+
+.switch input:checked + .slider {
+    background: var(--ifm-color-success);
+}
+
+.switch input:checked + .slider::before {
+    transform: translateX(20px);
+}
+
+.stateOn {
+    font-family: var(--ifm-font-family-monospace);
+    color: var(--ifm-color-success);
+    font-weight: 600;
+}
+
+.stateOff {
+    font-family: var(--ifm-font-family-monospace);
+    color: var(--ifm-color-danger);
+    font-weight: 600;
+}
+
+/* load slider */
+.sliderRow {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.sliderRow code {
+    font-size: 12px;
+}
+
+.sliderRow input[type='range'] {
+    width: 210px;
+    accent-color: var(--ifm-color-primary);
+}
+
+.tickLabels {
+    display: flex;
+    justify-content: space-between;
+    width: 216px;
+    font-family: var(--ifm-font-family-monospace);
+    font-size: 10.5px;
+    color: var(--ifm-color-emphasis-600);
+}
+
+.modeLine {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 0 0 8px;
+}
+
+.modeBadge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 4px;
+    background: var(--ifm-color-warning-contrast-background);
+    color: var(--ifm-color-warning-contrast-foreground);
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.modeBadgeOn {
+    background: var(--ifm-color-success-contrast-background);
+    color: var(--ifm-color-success-contrast-foreground);
+}
+
+.caption {
+    font-size: 12.5px;
+    color: var(--ifm-color-emphasis-700);
+    margin: 0;
+}
+
+/* SVG timeline */
+.stage {
+    display: block;
+    width: 100%;
+    height: auto;
+    margin: 6px 0 8px;
+}
+
+.axisText {
+    font-family: var(--ifm-font-family-monospace);
+    font-size: 10px;
+    fill: var(--ifm-color-emphasis-600);
+}
+
+.budgetText {
+    font-family: var(--ifm-font-family-monospace);
+    font-size: 10.5px;
+    font-weight: 600;
+    fill: var(--ifm-color-danger);
+}
+
+.gridLine {
+    stroke: var(--ifm-color-emphasis-200);
+    stroke-width: 1;
+}
+
+.budgetLine {
+    stroke: var(--ifm-color-danger);
+    stroke-width: 1.5;
+    stroke-dasharray: 4 3;
+    opacity: 0.8;
+}
+
+.laneBox {
+    fill: var(--ifm-color-emphasis-100);
+    stroke: var(--ifm-color-emphasis-400);
+    stroke-width: 1.5;
+    transition: fill 0.3s, stroke 0.3s, opacity 0.3s;
+}
+
+.laneBoxMain {
+    fill: var(--ifm-color-primary-contrast-background);
+    stroke: var(--ifm-color-primary);
+}
+
+.laneBoxParallel {
+    fill: var(--ifm-color-success-contrast-background);
+    stroke: var(--ifm-color-success);
+}
+
+.laneBoxOff {
+    fill: var(--ifm-color-emphasis-100);
+    stroke: var(--ifm-color-emphasis-300);
+}
+
+.rowActive {
+    opacity: 1;
+    transition: opacity 0.3s;
+}
+
+.rowDim {
+    opacity: 0.52;
+    transition: opacity 0.3s;
+}
+
+.laneTitle {
+    font-family: var(--ifm-font-family-base);
+    font-size: 12px;
+    font-weight: 600;
+    fill: var(--ifm-font-color-base);
+}
+
+.laneSub {
+    font-family: var(--ifm-font-family-monospace);
+    font-size: 9.5px;
+    fill: var(--ifm-color-emphasis-600);
+}
+
+.textMuted {
+    fill: var(--ifm-color-emphasis-600);
+}
+
+.trackBg {
+    fill: var(--ifm-color-emphasis-200);
+    fill-opacity: 0.65;
+    stroke: transparent;
+    stroke-width: 1.25;
+    transition: stroke 0.3s;
+}
+
+.trackOverflow {
+    stroke: var(--ifm-color-danger);
+}
+
+.idleDash {
+    stroke: var(--ifm-color-emphasis-400);
+    stroke-width: 1.5;
+    stroke-dasharray: 4 5;
+}
+
+.idleLabel {
+    font-family: var(--ifm-font-family-monospace);
+    font-size: 11px;
+    fill: var(--ifm-color-emphasis-600);
+}
+
+/* workload segments */
+.segMain {
+    fill: var(--ifm-color-emphasis-600);
+}
+
+.segWorld {
+    fill: var(--ifm-color-success);
+}
+
+.segNether {
+    fill: #e06c3a;
+}
+
+.segEnd {
+    fill: #8b5cf6;
+}
+
+.segText {
+    font-family: var(--ifm-font-family-monospace);
+    font-size: 10px;
+    font-weight: 600;
+    fill: #fff;
+    pointer-events: none;
+}
+
+.pulse {
+    fill: #fff;
+    stroke: var(--ifm-font-color-base);
+    stroke-width: 1.25;
+    opacity: 0.9;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .pulse {
+        display: none;
+    }
+}
+
+/* TPS readout */
+.tpsValue {
+    font-family: var(--ifm-font-family-monospace);
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.msValue {
+    font-family: var(--ifm-font-family-monospace);
+    font-size: 10.5px;
+    fill: var(--ifm-color-emphasis-700);
+}
+
+.tpsOk {
+    fill: var(--ifm-color-success);
+    color: var(--ifm-color-success);
+}
+
+.tpsWarn {
+    fill: var(--ifm-color-warning-dark);
+    color: var(--ifm-color-warning-dark);
+}
+
+[data-theme='dark'] .tpsWarn {
+    fill: var(--ifm-color-warning);
+    color: var(--ifm-color-warning);
+}
+
+.tpsBad {
+    fill: var(--ifm-color-danger);
+    color: var(--ifm-color-danger);
+}
+
+/* legend & footer stats */
+.legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 18px;
+    margin: 2px 0 8px;
+    font-family: var(--ifm-font-family-monospace);
+    font-size: 11.5px;
+    color: var(--ifm-color-emphasis-700);
+}
+
+.legendItem {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.swatch {
+    width: 10px;
+    height: 10px;
+    border-radius: 2px;
+    display: inline-block;
+}
+
+.swatchMain {
+    background: var(--ifm-color-emphasis-600);
+}
+
+.swatchWorld {
+    background: var(--ifm-color-success);
+}
+
+.swatchNether {
+    background: #e06c3a;
+}
+
+.swatchEnd {
+    background: #8b5cf6;
+}
+
+.stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 24px;
+    font-size: 12.5px;
+    color: var(--ifm-color-emphasis-800);
+    margin-bottom: 6px;
+}
+
+.stats strong {
+    font-family: var(--ifm-font-family-monospace);
+}

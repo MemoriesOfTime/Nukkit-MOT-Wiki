@@ -12,6 +12,7 @@ import DefaultPortsGrid from '@site/src/components/DefaultPortsGrid';
 import ChunkDeliveryDemo from '@site/src/components/ChunkDeliveryDemo';
 import ChunkCacheSizing from '@site/src/components/ChunkCacheSizing';
 import SubChunkBudgetDemo from '@site/src/components/SubChunkBudgetDemo';
+import ParallelLevelTickDemo from '@site/src/components/ParallelLevelTickDemo';
 
 # nukkit-mot.yml
 
@@ -157,6 +158,50 @@ import SubChunkBudgetDemo from '@site/src/components/SubChunkBudgetDemo';
 Включение Spark для анализа производительности
 
 Подробнее: https://spark.lucko.me/docs
+
+### `parallel-level-tick`
+| Тип данных | Значение по умолчанию |
+|-----------|---------------|
+| Boolean   | off           |
+
+включить параллельную обработку миров (экспериментально)
+
+каждый загруженный мир работает в собственном выделенном потоке (`Level Thread - <мир>`) с независимым игровым циклом 20 TPS вместо последовательного тикирования всех миров в главном потоке сервера, что повышает производительность многомирных серверов на многоядерных процессорах
+
+<ParallelLevelTickDemo
+    labelOn="вкл"
+    labelOff="выкл"
+    modeSerial="Последовательно (главный поток)"
+    modeParallel="Параллельно (по потоку на мир)"
+    descSerial="Все миры тикируются друг за другом в главном потоке — их длительности складываются в общий бюджет 50 мс."
+    descParallel="Каждый мир работает в собственном потоке GameLoop одновременно — тяжёлый мир больше не тормозит главный поток и другие миры."
+    labelWorldLoad="Нагрузка world"
+    labelMainThread="Главный поток"
+    labelMainSub="сеть / задачи / команды"
+    labelLevelThread="Поток мира"
+    labelOnMain="в главном потоке"
+    labelBudget="50 мс (20 TPS)"
+    labelIdle="неактивен"
+    labelLegendMain="Главный"
+    labelStatMain="Главный поток"
+    labelStatOthers="nether / the_end"
+    labelStatThreads="Потоки тиков"
+    caption="Приблизительные значения: главный поток 4 мс, nether 18 мс, the_end 14 мс (без учёта auto-tick-rate). Переключите режим или поднимите нагрузку world выше 50 мс, чтобы увидеть изоляцию лагов."
+/>
+
+при включении:
+
+- тики мира, привязанные к миру игровые пакеты игроков, сетевые обновления чанков мира, сборка мусора чанков и автосохранение выполняются в потоке соответствующего мира
+- глобальные команды жизненного цикла и прав (например, `/stop`, `/reload`, `/world`, `/op`, `/ban`, `/whitelist`, `/difficulty`) автоматически перенаправляются в главный поток
+- каждый мир продолжает независимо соблюдать [`auto-tick-rate`](#auto-tick-rate), [`base-tick-rate`](#base-tick-rate) и [`auto-tick-rate-limit`](#auto-tick-rate-limit)
+- `/status` добавляет `[Parallel TPS: ... MSPT: ...]` в строку состояния каждого мира
+- при включённом [`thread-watchdog`](#thread-watchdog) сторожевой таймер также отслеживает потоки миров по порогу [`thread-watchdog-tick`](#thread-watchdog-tick); поскольку зависание потока мира затрагивает только этот мир, Watchdog выводит предупреждение и стек потока без принудительной остановки всего сервера (и пропускает тревогу во время сохранения мира)
+
+:::warning
+Функция является экспериментальной. События мира, сущностей и игроков, вызываемые во время тика мира или обработки привязанных к миру пакетов, выполняются в потоке этого мира, а не в главном потоке сервера (`Server#isPrimaryThread()` возвращает `false`, тогда как `Server#isLevelThread()` и `Level#isOwnThread()` возвращают `true`).
+
+Плагины, рассчитывающие на выполнение всех игровых событий в главном потоке или разделяющие несинхронизированное изменяемое состояние между мирами, могут работать некорректно. Проверьте совместимость своих плагинов перед включением на рабочем сервере.
+:::
 
 ## network-settings (Настройки сети) {#network-settings}
 

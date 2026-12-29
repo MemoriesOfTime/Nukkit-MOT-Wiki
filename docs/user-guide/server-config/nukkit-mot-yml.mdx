@@ -12,6 +12,7 @@ import DefaultPortsGrid from '@site/src/components/DefaultPortsGrid';
 import ChunkDeliveryDemo from '@site/src/components/ChunkDeliveryDemo';
 import ChunkCacheSizing from '@site/src/components/ChunkCacheSizing';
 import SubChunkBudgetDemo from '@site/src/components/SubChunkBudgetDemo';
+import ParallelLevelTickDemo from '@site/src/components/ParallelLevelTickDemo';
 
 # nukkit-mot.yml
 
@@ -157,6 +158,31 @@ use native leveldb implementation
 Enabling Spark for Performance Analysis
 
 See: https://spark.lucko.me/docs
+
+### `parallel-level-tick`
+| Data Type | Default Value |
+|-----------|---------------|
+| Boolean   | off           |
+
+enable parallel level ticking (experimental)
+
+each loaded world runs on its own dedicated thread (`Level Thread - <world>`) with an independent 20 TPS game loop instead of ticking sequentially on the server main thread, improving multi-world performance on multi-core CPUs
+
+<ParallelLevelTickDemo />
+
+when enabled:
+
+- world ticks, world-bound player gameplay packets, per-world chunk network updates, chunk GC, and autosave run on that world's own thread
+- global lifecycle and permission commands (such as `/stop`, `/reload`, `/world`, `/op`, `/ban`, `/whitelist`, and `/difficulty`) are automatically re-dispatched to the main thread
+- each world continues to follow [`auto-tick-rate`](#auto-tick-rate), [`base-tick-rate`](#base-tick-rate), and [`auto-tick-rate-limit`](#auto-tick-rate-limit) independently
+- `/status` appends `[Parallel TPS: ... MSPT: ...]` to each world's status line
+- [`thread-watchdog`](#thread-watchdog) also monitors parallel level threads using [`thread-watchdog-tick`](#thread-watchdog-tick); because a hung level thread only affects its own world, Watchdog logs a warning and dumps that thread's stack trace without killing the server (and skips hang alerts while a world save is in progress)
+
+:::warning
+This feature is experimental. World, entity, and player events triggered during world ticks or world-bound packet handling run on that world's thread instead of the main thread (`Server#isPrimaryThread()` is `false`, while `Server#isLevelThread()` and `Level#isOwnThread()` are `true`).
+
+Plugins that assume all gameplay events run on the main thread or share unsynchronized mutable state across worlds may behave unexpectedly. Test with your plugin set before enabling in production.
+:::
 
 ## network-settings (Network Settings) {#network-settings}
 

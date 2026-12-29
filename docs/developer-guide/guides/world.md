@@ -318,6 +318,10 @@ Recommended pattern:
 1. Do slow I/O or computation asynchronously.
 2. Switch back to the main thread before touching `Level`, `Player`, `Entity`, or chunk data.
 
+:::note Parallel level ticking
+When [`parallel-level-tick`](../../user-guide/server-config/nukkit-mot-yml.mdx#parallel-level-tick) is enabled, each world is owned by its own level thread instead of the server main thread. Use `level.isOwnThread()` to check thread ownership and `level.scheduleSyncTask(...)` (or `level.scheduleSyncTaskAndWait(...)`) to run world mutations on the world's owning thread — both also work safely when parallel ticking is off.
+:::
+
 ### 2. Assuming a Loaded Chunk Is Fully Generated
 
 `loadChunk()` only guarantees chunk loading. For newly created terrain, generation and population may still be incomplete. Check:
