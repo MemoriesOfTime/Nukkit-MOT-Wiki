@@ -50,5 +50,9 @@
   "link.item.label.Activity": {
     "message": "Активность",
     "description": "The label of footer link with label=Activity linking to /activity"
+  },
+  "link.item.label.Sponsor": {
+    "message": "Поддержать",
+    "description": "The label of footer link with label=Sponsor linking to /sponsor"
   }
 }

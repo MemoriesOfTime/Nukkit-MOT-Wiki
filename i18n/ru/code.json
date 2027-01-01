@@ -870,5 +870,202 @@
   "ad.label": {
     "message": "Реклама",
     "description": "Label shown above an advertisement slot"
+  },
+  "sponsor.layout.title": {
+    "message": "Поддержать · Nukkit-MOT Wiki"
+  },
+  "sponsor.layout.description": {
+    "message": "Поддержите разработку, многоверсионную поддержку и инфраструктуру сообщества Nukkit-MOT."
+  },
+  "sponsor.hero.eyebrow": {
+    "message": "Open Source · Поддержка сообщества",
+    "description": "Small badge above the sponsor page title"
+  },
+  "sponsor.title": {
+    "message": "Поддержать Nukkit-MOT",
+    "description": "Sponsor page title"
+  },
+  "sponsor.hero.ctaPrimary": {
+    "message": "Финансовая поддержка",
+    "description": "Secondary button scrolling to financial sponsorship options"
+  },
+  "sponsor.hero.ctaGithub": {
+    "message": "Поставить Star на GitHub",
+    "description": "Primary button linking to GitHub repository to star"
+  },
+  "sponsor.letter.title": {
+    "message": "Каждому, кто прошёл этот путь вместе с Nukkit-MOT",
+    "description": "Opening letter heading on the sponsor page"
+  },
+  "sponsor.letter.p1": {
+    "message": "Спасибо каждому, кто следит за Nukkit-MOT, использует и поддерживает его. Как и в нашем названии MemoriesOfTime, в каждом кубическом мире, который он поддерживает, хранятся бесчисленные дни, ночи и воспоминания, прожитые плечом к плечу. Путь открытого ПО не всегда прост, но после бессонных ночей в поисках ошибок, доработки совместимости и бесконечных коммитов мысль о том, что по ту сторону экрана этот проект объединяет людей, делает все усилия по-настоящему ценными.",
+    "description": "Opening letter first paragraph"
+  },
+  "sponsor.letter.p2": {
+    "message": "Прежде чем решиться на финансовую поддержку, мы будем особенно рады, если вы попробуете несколько простых шагов — они ничего не стоят, но придают нам огромные силы:",
+    "description": "Opening letter lead-in before the three free ways to support"
+  },
+  "sponsor.freeSupport.starTitle": {
+    "message": "Поставьте Star"
+  },
+  "sponsor.freeSupport.starDesc": {
+    "message": "Эта маленькая звёздочка — самая искренняя поддержка, которую мы видим, открывая репозиторий. Она напоминает, что наши усилия не напрасны."
+  },
+  "sponsor.freeSupport.starAction": {
+    "message": "Поставить Star на GitHub →"
+  },
+  "sponsor.freeSupport.issuesTitle": {
+    "message": "Создайте Issue"
+  },
+  "sponsor.freeSupport.issuesDesc": {
+    "message": "Каждый внимательный отчёт об ошибке, совет или идея делают Nukkit-MOT надёжнее и помогают тем, кто придёт после вас, избежать лишних трудностей."
+  },
+  "sponsor.freeSupport.issuesAction": {
+    "message": "Перейти к GitHub Issues →"
+  },
+  "sponsor.freeSupport.shareTitle": {
+    "message": "Поделитесь с друзьями"
+  },
+  "sponsor.freeSupport.shareDesc": {
+    "message": "Если проект когда-либо помог вам, расскажите о нём друзьям, которые тоже любят серверы и разработку — пусть тепло открытого сообщества дойдёт до большего числа людей."
+  },
+  "sponsor.freeSupport.copyLink": {
+    "message": "Скопировать ссылку"
+  },
+  "sponsor.freeSupport.copied": {
+    "message": "Ссылка скопирована!"
+  },
+  "sponsor.letter.p3": {
+    "message": "Если после этого вы всё же захотите по мере возможностей поддержать нас финансово и пройти с нами ещё дальше, мы будем бесконечно благодарны — каждый ваш вклад даёт нам уверенность продолжать поддержку и развитие проекта. И независимо от того, оформите ли вы спонсорство, пока вы пользуетесь Nukkit-MOT, следите за ним или просто иногда упоминаете его — вы уже наш попутчик.",
+    "description": "Opening letter transition to optional financial sponsorship"
+  },
+  "sponsor.letter.closing": {
+    "message": "Спасибо вам — пусть каждый сервер, зажёгшийся для вас, хранит самые светлые воспоминания.",
+    "description": "Opening letter closing message"
+  },
+  "sponsor.paid.title": {
+    "message": "Финансовая поддержка",
+    "description": "Section heading for paid sponsorship channel cards"
+  },
+  "sponsor.paid.lead": {
+    "message": "Если вы хотите дополнительно поддержать Nukkit-MOT финансово, выберите удобный канал ниже.",
+    "description": "Subtitle for paid channels when configured"
+  },
+  "sponsor.paid.leadPending": {
+    "message": "Каналы финансовой поддержки сейчас настраиваются и скоро откроются здесь.",
+    "description": "Subtitle for paid channels while being configured"
+  },
+  "sponsor.channel.recommended": {
+    "message": "Рекомендуется"
+  },
+  "sponsor.channel.comingSoon": {
+    "message": "Скоро откроется"
+  },
+  "sponsor.channel.openLink": {
+    "message": "Поддержать"
+  },
+  "sponsor.channel.enlargeQrAria": {
+    "message": "Увеличить QR-код для {name}"
+  },
+  "sponsor.channel.qrHintDefault": {
+    "message": "Нажмите, чтобы увеличить"
+  },
+  "sponsor.uses.title": {
+    "message": "На что идут средства",
+    "description": "Funding usage section title"
+  },
+  "sponsor.uses.lead": {
+    "message": "Каждое пожертвование направляется напрямую на развитие проекта и поддержку сообщества Nukkit-MOT.",
+    "description": "Funding usage section subtitle"
+  },
+  "sponsor.uses.infra.title": {
+    "message": "Серверы и инфраструктура"
+  },
+  "sponsor.uses.infra.desc": {
+    "message": "Оплата хостинга, доменов, трафика CDN и зеркал сборок для документации, платформы плагинов и форума."
+  },
+  "sponsor.uses.protocol.title": {
+    "message": "Поддержка новых версий"
+  },
+  "sponsor.uses.protocol.desc": {
+    "message": "Обеспечение совместимости с новыми протоколами Minecraft Bedrock, клиентом NetEase, блоками и механиками."
+  },
+  "sponsor.uses.testing.title": {
+    "message": "Разработка и CI-тестирование"
+  },
+  "sponsor.uses.testing.desc": {
+    "message": "Поддержка автоматических сборок, профилирования производительности, нагрузочного и многоверсионного тестирования."
+  },
+  "sponsor.uses.ecosystem.title": {
+    "message": "Документация и экосистема плагинов"
+  },
+  "sponsor.uses.ecosystem.desc": {
+    "message": "Развитие API для плагинов, поддержание актуальности многоязычной документации и поддержка участников."
+  },
+  "sponsor.wall.title": {
+    "message": "Наши спонсоры",
+    "description": "Sponsors acknowledgment section title"
+  },
+  "sponsor.wall.lead": {
+    "message": "Благодарим всех, кто помогает Nukkit-MOT развиваться. Спонсоры за последние 30 дней отображаются как активные, а более ранняя поддержка бережно сохраняется в разделе прошлых спонсоров.",
+    "description": "Sponsors acknowledgment section subtitle"
+  },
+  "sponsor.wall.filterAria": {
+    "message": "Фильтр спонсоров по статусу"
+  },
+  "sponsor.wall.filter.all": {
+    "message": "Все"
+  },
+  "sponsor.wall.filter.active": {
+    "message": "Активные (30 дн.)"
+  },
+  "sponsor.wall.filter.past": {
+    "message": "Прошлые"
+  },
+  "sponsor.wall.activeGroupTitle": {
+    "message": "Активные спонсоры"
+  },
+  "sponsor.wall.activeGroupHint": {
+    "message": "За последние 30 дней"
+  },
+  "sponsor.wall.pastGroupTitle": {
+    "message": "Прошлые спонсоры"
+  },
+  "sponsor.wall.pastGroupHint": {
+    "message": "Поддержка ранее"
+  },
+  "sponsor.wall.emptyActiveTitle": {
+    "message": "За последние 30 дней активных спонсоров пока нет"
+  },
+  "sponsor.wall.emptyActiveDesc": {
+    "message": "Здесь отображаются пожертвования за последние 30 дней. Спасибо всем, кто поддерживает Nukkit-MOT."
+  },
+  "sponsor.wall.emptyPastTitle": {
+    "message": "Пока нет прошлых спонсоров",
+    "description": "Empty past sponsor list title"
+  },
+  "sponsor.wall.emptyPastDesc": {
+    "message": "Пожертвования старше 30 дней сохраняются здесь в знак благодарности всем, кто помогал развитию Nukkit-MOT.",
+    "description": "Empty past sponsor list description"
+  },
+  "sponsor.wall.emptyTitle": {
+    "message": "Станьте одним из первых спонсоров в списке",
+    "description": "Empty sponsor list title"
+  },
+  "sponsor.wall.emptyDesc": {
+    "message": "Список благодарностей будет обновляться по мере подтверждения пожертвований. Спасибо каждому разработчику, владельцу сервера и участнику сообщества Nukkit-MOT.",
+    "description": "Empty sponsor list description"
+  },
+  "sponsor.tiers.gold": {
+    "message": "Золотые спонсоры"
+  },
+  "sponsor.tiers.silver": {
+    "message": "Серебряные спонсоры"
+  },
+  "sponsor.tiers.supporter": {
+    "message": "Поддержка сообщества"
+  },
+  "sponsor.qrModal.close": {
+    "message": "Закрыть"
   }
 }

@@ -51,17 +51,18 @@ const config: Config = {
     locales: ['en', 'zh', 'ru'],// https://zh.wikipedia.org/wiki/ISO_639-1%E4%BB%A3%E7%A0%81%E5%88%97%E8%A1%A8
     localeConfigs: {
       en: {
-        htmlLang: 'en-US'
+        label: 'English',
+        htmlLang: 'en-US',
       },
       zh: {
-        label: '汉语',
-        htmlLang: 'zh'
+        label: '简体中文',
+        htmlLang: 'zh-CN',
       },
       ru: {
         label: 'Русский',
-        htmlLang: 'ru-RU'
-      }
-    }
+        htmlLang: 'ru-RU',
+      },
+    },
   },
 
   presets: [
@@ -147,6 +148,11 @@ const config: Config = {
           label: 'Activity',
         },
         {
+          to: '/sponsor',
+          position: 'right',
+          label: 'Sponsor',
+        },
+        {
           type: 'localeDropdown',
           position: 'right',
           // queryString: '?lang=en' //TODO: This configuration does not get the locale. 此配置暂时无法获取 locale
@@ -204,6 +210,10 @@ const config: Config = {
             {
               label: 'Forums',
               href: 'https://bbs.nukkit-mot.com/',
+            },
+            {
+              label: 'Sponsor',
+              to: '/sponsor',
             },
           ],
         },

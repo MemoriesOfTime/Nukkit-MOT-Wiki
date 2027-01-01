@@ -14,5 +14,13 @@
   "item.label.Activity": {
     "message": "近期动态",
     "description": "Navbar item with label Activity"
+  },
+  "link.item.label.Sponsor": {
+    "message": "支持我们",
+    "description": "The label of navbar link with label=Sponsor linking to /sponsor"
+  },
+  "item.label.Sponsor": {
+    "message": "支持我们",
+    "description": "Navbar item with label Sponsor"
   }
 }

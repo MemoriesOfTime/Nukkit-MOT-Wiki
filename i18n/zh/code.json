@@ -880,5 +880,202 @@
   "ad.label": {
     "message": "广告",
     "description": "Label shown above an advertisement slot"
+  },
+  "sponsor.layout.title": {
+    "message": "支持我们 · Nukkit-MOT Wiki"
+  },
+  "sponsor.layout.description": {
+    "message": "支持 Nukkit-MOT 的持续开发、多版本协议维护与社区基础设施运行。"
+  },
+  "sponsor.hero.eyebrow": {
+    "message": "开源项目 · 社区驱动",
+    "description": "Small badge above the sponsor page title"
+  },
+  "sponsor.title": {
+    "message": "支持 Nukkit-MOT",
+    "description": "Sponsor page title"
+  },
+  "sponsor.hero.ctaPrimary": {
+    "message": "付费赞助",
+    "description": "Secondary button scrolling to financial sponsorship options"
+  },
+  "sponsor.hero.ctaGithub": {
+    "message": "在 GitHub 点 Star",
+    "description": "Primary button linking to GitHub repository to star"
+  },
+  "sponsor.letter.title": {
+    "message": "致每一位陪伴 Nukkit-MOT 走过时光的你",
+    "description": "Opening letter heading on the sponsor page"
+  },
+  "sponsor.letter.p1": {
+    "message": "感谢每一位关注、使用与支持 Nukkit-MOT 的朋友。就像我们的名字 MemoriesOfTime 一样，每一个由它托起的方块世界里，都藏着无数人并肩度过的日夜与回忆。开源的路并不总是轻松，但在无数个深夜排查 Bug、推敲兼容性、反复提交代码之后，想到屏幕那头还有一群人因为这个项目而连接在一起，所有的坚持就都变得格外值得。",
+    "description": "Opening letter first paragraph"
+  },
+  "sponsor.letter.p2": {
+    "message": "在决定为我们进行付费赞助之前，其实我们更希望你能先试试这几件不花一分钱、却同样能给我们无限力量的小事：",
+    "description": "Opening letter lead-in before the three free ways to support"
+  },
+  "sponsor.freeSupport.starTitle": {
+    "message": "点亮一颗 Star"
+  },
+  "sponsor.freeSupport.starDesc": {
+    "message": "这颗小小的星星，是我们打开仓库时最直接的鼓励。它告诉我们，这份坚持有人看见了。"
+  },
+  "sponsor.freeSupport.starAction": {
+    "message": "前往 GitHub 点亮 Star →"
+  },
+  "sponsor.freeSupport.issuesTitle": {
+    "message": "发一个 Issue"
+  },
+  "sponsor.freeSupport.issuesDesc": {
+    "message": "每一次认真的报错、建议或改进反馈，都是在帮 Nukkit-MOT 变得更稳健，也让后来者少走一点弯路。"
+  },
+  "sponsor.freeSupport.issuesAction": {
+    "message": "前往 GitHub 提交 Issue →"
+  },
+  "sponsor.freeSupport.shareTitle": {
+    "message": "分享给更多伙伴"
+  },
+  "sponsor.freeSupport.shareDesc": {
+    "message": "如果它曾经帮到过你，不妨把它推荐给身边同样热爱联机与开发的伙伴，让这份开源的温暖被更多人接住。"
+  },
+  "sponsor.freeSupport.copyLink": {
+    "message": "复制项目链接"
+  },
+  "sponsor.freeSupport.copied": {
+    "message": "已复制项目链接！"
+  },
+  "sponsor.letter.p3": {
+    "message": "如果完成这些之后，你依然愿意在力所能及的范围内用付费赞助陪我们走得更远，我们将无比感激——你的每一份心意，都会成为我们持续维护、迭代下去的底气。无论最终是否付费赞助，只要你还在使用、关注或偶尔提起 Nukkit-MOT，你就已经是我们并肩前行的同行者。",
+    "description": "Opening letter transition to optional financial sponsorship"
+  },
+  "sponsor.letter.closing": {
+    "message": "谢谢你，愿每一片为你点亮的服务器，都留存下最美好的时光。",
+    "description": "Opening letter closing message"
+  },
+  "sponsor.paid.title": {
+    "message": "付费赞助",
+    "description": "Section heading for paid sponsorship channel cards"
+  },
+  "sponsor.paid.lead": {
+    "message": "如果你愿意进一步通过资金支持 Nukkit-MOT 的维护与基础设施建设，可以选择下方适合你的渠道。",
+    "description": "Subtitle for paid channels when configured"
+  },
+  "sponsor.paid.leadPending": {
+    "message": "付费赞助渠道正在接入准备中，即将在此开放。",
+    "description": "Subtitle for paid channels while being configured"
+  },
+  "sponsor.channel.recommended": {
+    "message": "推荐"
+  },
+  "sponsor.channel.comingSoon": {
+    "message": "即将开放"
+  },
+  "sponsor.channel.openLink": {
+    "message": "前往赞助"
+  },
+  "sponsor.channel.enlargeQrAria": {
+    "message": "放大查看 {name} 二维码"
+  },
+  "sponsor.channel.qrHintDefault": {
+    "message": "点击放大二维码"
+  },
+  "sponsor.uses.title": {
+    "message": "赞助资金用途",
+    "description": "Funding usage section title"
+  },
+  "sponsor.uses.lead": {
+    "message": "每一笔赞助都将直接用于保障项目运转与服务 Nukkit-MOT 社区。",
+    "description": "Funding usage section subtitle"
+  },
+  "sponsor.uses.infra.title": {
+    "message": "服务器与基础设施"
+  },
+  "sponsor.uses.infra.desc": {
+    "message": "承担文档站、插件平台、社区论坛以及构建镜像所需的服务器、域名与 CDN 流量费用。"
+  },
+  "sponsor.uses.protocol.title": {
+    "message": "多版本协议持续维护"
+  },
+  "sponsor.uses.protocol.desc": {
+    "message": "持续跟进 Minecraft 基岩版新协议与网易客户端适配，完善方块、实体与原版机制。"
+  },
+  "sponsor.uses.testing.title": {
+    "message": "开发与自动化测试"
+  },
+  "sponsor.uses.testing.desc": {
+    "message": "支持持续集成构建、性能剖析、压测环境以及多设备多版本兼容性验证。"
+  },
+  "sponsor.uses.ecosystem.title": {
+    "message": "文档与插件生态"
+  },
+  "sponsor.uses.ecosystem.desc": {
+    "message": "助力完善插件 API、维护多语言文档质量，并支持社区贡献者生态建设。"
+  },
+  "sponsor.wall.title": {
+    "message": "赞助者致谢",
+    "description": "Sponsors acknowledgment section title"
+  },
+  "sponsor.wall.lead": {
+    "message": "衷心感谢每一位助力 Nukkit-MOT 成长的支持者。近 30 天内的赞助展示为活跃赞助者，更早期的赞助也会长期留存在历史致谢中（可选择匿名）。",
+    "description": "Sponsors acknowledgment section subtitle"
+  },
+  "sponsor.wall.filterAria": {
+    "message": "按活跃状态筛选赞助者"
+  },
+  "sponsor.wall.filter.all": {
+    "message": "全部"
+  },
+  "sponsor.wall.filter.active": {
+    "message": "活跃（近 30 天）"
+  },
+  "sponsor.wall.filter.past": {
+    "message": "历史"
+  },
+  "sponsor.wall.activeGroupTitle": {
+    "message": "活跃赞助者"
+  },
+  "sponsor.wall.activeGroupHint": {
+    "message": "近 30 天"
+  },
+  "sponsor.wall.pastGroupTitle": {
+    "message": "历史赞助者"
+  },
+  "sponsor.wall.pastGroupHint": {
+    "message": "历史致谢"
+  },
+  "sponsor.wall.emptyActiveTitle": {
+    "message": "近 30 天暂无活跃赞助者"
+  },
+  "sponsor.wall.emptyActiveDesc": {
+    "message": "近 30 天内确认的赞助会优先展示在这里。感谢每一位一路支持 Nukkit-MOT 的同行者。"
+  },
+  "sponsor.wall.emptyPastTitle": {
+    "message": "暂无历史赞助记录",
+    "description": "Empty past sponsor list title"
+  },
+  "sponsor.wall.emptyPastDesc": {
+    "message": "超过 30 天的赞助记录会长期留存在这里，铭记每一位曾帮助 Nukkit-MOT 成长的朋友。",
+    "description": "Empty past sponsor list description"
+  },
+  "sponsor.wall.emptyTitle": {
+    "message": "期待成为首批致谢赞助者",
+    "description": "Empty sponsor list title"
+  },
+  "sponsor.wall.emptyDesc": {
+    "message": "致谢名单将在赞助确认后持续更新。感谢一路以来陪伴与支持 Nukkit-MOT 的每一位开发者、服主与社区成员。",
+    "description": "Empty sponsor list description"
+  },
+  "sponsor.tiers.gold": {
+    "message": "金牌赞助"
+  },
+  "sponsor.tiers.silver": {
+    "message": "银牌赞助"
+  },
+  "sponsor.tiers.supporter": {
+    "message": "社区支持者"
+  },
+  "sponsor.qrModal.close": {
+    "message": "关闭"
   }
 }

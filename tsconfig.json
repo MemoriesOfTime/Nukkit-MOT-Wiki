@@ -10,6 +10,7 @@
     "lib": ["ES2022", "DOM"],
     "moduleResolution": "bundler",
     "module": "esnext",
+    "resolveJsonModule": true,
     "noEmit": true,
     "paths": {
       "@site/*": ["./*"]
