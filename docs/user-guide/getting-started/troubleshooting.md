@@ -126,6 +126,14 @@ Players using NetherNet (the WebRTC transport, the client default since Bedrock 
 - Open `server-port` for TCP (NetherNet signaling) in the firewall
 - Allow the media UDP port inbound (firewall / cloud security group / port forwarding) — by default the media shares `server-port`'s UDP side (`19132`), already open for RakNet; a standalone pinned port (`19134` etc.) must be opened explicitly. Port windows and NAT port mappings: see [`server-udp-ports`](../server-config/server-properties.mdx#server-udp-ports)
 
+### Clients Cannot Join Over NetherNet / First-Use Trust Prompt
+
+**Issue Description:**
+Most clients fail to connect over NetherNet without HTTPS, or display a first-use trust prompt when joining.
+
+**Solution:**
+- Configure a publicly trusted TLS certificate for the built-in NetherNet signaling port in `nukkit-mot.yml` and restart the server. See [NetherNet HTTPS Certificate](../server-config/nethernet-tls.mdx).
+
 ## Plugin Issues
 
 ### Plugin Failed to Load (Red)

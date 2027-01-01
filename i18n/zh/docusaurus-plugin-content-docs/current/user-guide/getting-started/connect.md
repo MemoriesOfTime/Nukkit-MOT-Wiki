@@ -83,6 +83,10 @@ Nukkit 服务器支持以下基岩版客户端:
 - Minecraft (PlayStation)
 - **网易我的世界** (需开启 `client-support` 配置)
 
+:::tip NetherNet HTTPS 证书
+大部分通过 NetherNet 连接的基岩版客户端需要服务端配置受公共 CA 信任的 TLS 证书。详见 [NetherNet HTTPS 证书配置](../server-config/nethernet-tls.mdx)。
+:::
+
 :::info 网易客户端支持
 如果使用网易我的世界客户端,请确保在 `nukkit-mot.yml` 中启用:
 ```yaml

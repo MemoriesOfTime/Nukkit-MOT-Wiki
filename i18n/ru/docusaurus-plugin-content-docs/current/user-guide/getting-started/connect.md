@@ -83,6 +83,10 @@ CheckNetIsolation LoopbackExempt -a -n="Microsoft.MinecraftUWP_8wekyb3d8bbwe"
 - Minecraft (PlayStation)
 - **NetEase Minecraft** (требуется включить параметр `client-support`)
 
+:::tip HTTPS-сертификат для NetherNet
+Большинству клиентов Bedrock при подключении через NetherNet требуется публично доверенный TLS-сертификат на порту сигналинга. Подробнее см. [HTTPS-сертификат для NetherNet](../server-config/nethernet-tls.mdx).
+:::
+
 :::info Поддержка клиента NetEase
 Если вы используете клиент NetEase Minecraft, обязательно включите в `nukkit-mot.yml`:
 ```yaml

@@ -1,0 +1,306 @@
+---
+sidebar_position: 4
+title: NetherNet HTTPS 证书配置
+description: 为 Nukkit-MOT 内置的 NetherNet 信令端口配置 TLS 证书，确保大部分基岩版客户端正常接入并免除首次信任提示，附免费证书申请渠道与排错指南。
+keywords:
+  - Nukkit-MOT
+  - NetherNet
+  - HTTPS
+  - TLS
+  - SSL 证书
+  - PEM
+  - PKCS12
+  - 基岩版信令
+---
+
+import FolderView from '@site/src/components/FolderView';
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
+
+# NetherNet HTTPS 证书配置
+
+自 Minecraft 基岩版 `1.26.50` 起，**NetherNet**（WebRTC）成为客户端默认传输协议，**`1.26.60` 及以上客户端更是已彻底移除 RakNet**。Nukkit-MOT 内置了监听在 **TCP `server-port`**（默认 `19132`）上的信令服务，支持直接在该端口配置 HTTPS（TLS）证书，无需额外架设反向代理。
+
+## 为什么需要配置证书 {#why-https}
+
+默认情况下 `https-certificate` 留空，内置信令以纯明文 HTTP 提供服务：
+
+- **没有受公共 CA 信任的 HTTPS 证书时，大部分客户端将无法正常进入服务器**。
+- 即使在仍允许明文信令的客户端上，首次加入时也会弹出**信任提示**（关联运营者身份文件 `keys/nethernet-identity.pem`）。
+
+在 `nukkit-mot.yml` 中配置有效 TLS 证书后：
+
+- **大部分客户端都能正常加入**，无需额外架设反向代理。
+- 通过 HTTPS 接入的玩家**不再看到首次使用的信任提示**。
+- 同一端口上的明文 HTTP 信令请求默认会被以 `HTTP 426 Upgrade Required` 拒绝（可通过 `https-reject-plaintext` 调整）。
+
+```mermaid
+flowchart LR
+    Client["基岩版客户端 (1.21.90+ / 1.26.60+)"] -->|"1. HTTPS 信令 (TCP server-port)"| Signaling["Nukkit-MOT 内置信令"]
+    Signaling -->|"受信任 TLS 证书"| Trusted["免首次信任提示 & 兼容大部分客户端"]
+    Client <-->|"2. WebRTC 媒体 (UDP，始终 DTLS 加密)"| Media["Nukkit-MOT 媒体端口 (server-udp-ports)"]
+```
+
+:::info 证书的作用范围
+WebRTC 游戏媒体流量（UDP）本身**始终**由 DTLS 加密，不受此配置影响。本教程配置的证书仅作用于 **TCP `server-port` 上的 NetherNet 信令端口**。
+:::
+
+## 准备工作 {#prerequisites}
+
+申请证书前，请先确认满足以下前提：
+
+1. **建议准备一个域名（强烈推荐）** —— 将域名（例如 `mc.example.com`）的 `A`（IPv4）或 `AAAA`（IPv6）记录解析到服务器公网 IP。
+   - 玩家在 Minecraft 中填写的连接地址**必须与证书覆盖的域名或 IP 一致**（SAN 匹配）。如果证书签发给 `mc.example.com`，玩家就必须填 `mc.example.com` 连接，填裸 IP 会校验失败。
+   - 使用域名可以通过 **DNS-01 验证**申请证书，**无需服务器开放 80 或 443 端口**，对国内服务器或游戏托管主机尤其友好。
+2. **放行防火墙端口** —— 在系统防火墙、云安全组与路由器端口转发中放行 **TCP `server-port`**（默认 `19132`）供 HTTPS 信令使用，同时保持 **UDP `server-port`**（或自定义的 [`server-udp-ports`](server-properties.mdx#server-udp-ports)）放行供 WebRTC 媒体使用。
+3. **使用受公共 CA 信任的证书** —— 证书链必须受玩家操作系统信任。
+
+:::warning 以下证书无法使用
+- **自签名证书**：不会被大部分主流客户端信任。
+- **Cloudflare 源服务器证书（Origin Certificate）**：仅被 Cloudflare 代理节点信任，**不能**直接用于玩家直连 Nukkit-MOT。
+:::
+
+## 获取免费 TLS 证书（推荐网址与工具） {#obtain-certificate}
+
+可以通过以下任一在线网页平台或 ACME 自动化工具申请受公共 CA 信任的免费证书。
+
+### 在线网页申请（适合新手 / 快速配置） {#web-portals}
+
+| 平台网址 | 适合场景 | 支持类型 | 特点说明 |
+|---------|---------|---------|---------|
+| [ZeroSSL](https://zerossl.com/) | 浏览器直接申请、公网 IPv4 | 域名、公网 IPv4（HTTP 文件验证） | 提供可视化网页控制台与 ACME 接口，免费 90 天证书；免费版有同时生效证书数上限 |
+| [FreeSSL.cn](https://freessl.cn/) | 中文在线申请与管理 | 域名、泛域名 | 全中文界面，支持免费证书申请、到期提醒与 ACME 自动化托管 |
+| [OHTTPS](https://ohttps.com/) | 托管式自动续期与多节点部署 | 域名、泛域名、公网 IP | 支持可视化申请、自动续期并推送到面板或服务器 |
+| [阿里云数字证书管理服务](https://www.aliyun.com/product/cas) / [腾讯云 SSL 证书](https://cloud.tencent.com/product/ssl) | 已有国内云账号 / 域名 | 单域名 | 可在控制台申请免费 90 天 DV 测试证书，直接下载 Nginx（PEM）或 IIS/Tomcat（PKCS12 `.pfx`）格式包 |
+
+### ACME 命令行与自托管自动续期工具（适合长期开服） {#acme-tools}
+
+免费证书有效期较短（通常为 90 天甚至更短），长期开服强烈建议使用自动化工具续期：
+
+| 工具 / CA | 适用环境 | 特点说明 |
+|----------|---------|---------|
+| [Let's Encrypt](https://letsencrypt.org/) | 公共免费 CA | 全球最主流的免费 CA，受全平台信任；支持域名、泛域名，也已支持通过 ACME 签发约 6 天有效期的公网 IP 证书 |
+| [acme.sh](https://github.com/acmesh-official/acme.sh) | Linux / macOS | 纯 Shell 零依赖，内置上百种 DNS 服务商 API 自动 DNS-01 验证与续期（无需占用 80/443 端口） |
+| [Certbot](https://certbot.eff.org/) | Linux / macOS | EFF 官方维护，主流 Linux 软件源内置，直接生成 `fullchain.pem` 与 `privkey.pem` |
+| [Certify The Web](https://certifytheweb.com/) | Windows | Windows 图形化 ACME 客户端，可直接导出 PEM 或 PKCS12（`.pfx`）文件 |
+| [win-acme](https://www.win-acme.com/) | Windows | 轻量级 Windows ACME 命令行工具，内置计划任务自动续期 |
+| [Certd](https://certd.docmirror.cn/) | Docker / 自托管 | 开源免费的证书自动化流水线，支持自动申请、续期并同步到本地或远程服务器目录 |
+| [AllinSSL](https://allinssl.com/) | Docker / 自托管 | 开源免费的 SSL 证书全生命周期可视化管理面板 |
+
+### 常用申请命令示例 {#command-examples}
+
+<Tabs groupId="acme-clients">
+  <TabItem value="acmesh" label="acme.sh（DNS-01，无需 80 端口）">
+```bash
+# 1. 安装 acme.sh
+curl https://get.acme.sh | sh -s email=admin@example.com
+
+# 2. 通过 DNS API 申请证书（以 Cloudflare 为例，阿里云/腾讯云等见 acme.sh 官方文档）
+export CF_Token="你的_Cloudflare_API_Token"
+~/.acme.sh/acme.sh --issue --dns dns_cf -d mc.example.com --server letsencrypt
+
+# 3. 将完整证书链和私钥安装到 Nukkit-MOT 的 certs/ 目录
+mkdir -p /path/to/nukkit/certs
+~/.acme.sh/acme.sh --install-cert -d mc.example.com \
+  --fullchain-file /path/to/nukkit/certs/fullchain.pem \
+  --key-file       /path/to/nukkit/certs/privkey.pem
+```
+  </TabItem>
+  <TabItem value="certbot" label="Certbot（Linux）">
+```bash
+# 使用独立 HTTP-01 验证（申请期间需要临时空闲并放行 TCP 80 端口）
+sudo certbot certonly --standalone -d mc.example.com
+
+# 签发后的文件默认位于：
+# /etc/letsencrypt/live/mc.example.com/fullchain.pem
+# /etc/letsencrypt/live/mc.example.com/privkey.pem
+```
+  </TabItem>
+  <TabItem value="ip-cert" label="仅有公网 IP（无域名）">
+如果没有域名，只有公网 IP，可以通过以下两种方式获取受公共 CA 信任的 IP 证书（两者均要求公网 IP 的 `80` 或 `443` 端口可从公网访问以完成验证；内网私有 IP 无法申请公共证书）：
+
+- **ZeroSSL 网页控制台（90 天 IPv4）**：在 [ZeroSSL](https://zerossl.com/) 新建证书时直接填写公网 IPv4，选择 HTTP 文件上传验证并下载证书。
+- **Let's Encrypt 短期 IP 证书（约 6 天）**：通过 `shortlived` ACME profile 签发，例如使用 `acme.sh`：
+
+```bash
+~/.acme.sh/acme.sh --issue -d 203.0.113.10 --standalone \
+  --server letsencrypt --certificate-profile shortlived
+```
+
+短期 IP 证书有效期约 160 小时，必须搭配自动续期脚本与定时重启服务端使用。
+  </TabItem>
+</Tabs>
+
+## 配置 `nukkit-mot.yml` {#configure-nukkit-mot}
+
+建议在服务器根目录下新建 `certs/` 文件夹存放证书（也可以直接填绝对路径，例如 `/etc/letsencrypt/live/mc.example.com/...`）：
+
+<FolderView
+  paths={[
+    'nukkit-mot.yml',
+    'keys/nethernet-identity.pem',
+    'certs/fullchain.pem',
+    'certs/privkey.pem',
+    'certs/signaling.p12',
+    'certs/https-password.txt'
+  ]}
+/>
+
+在 Nukkit-MOT 中，`https-certificate`、`https-private-key` 以及 `https-password` 使用 `file:` 时的相对路径，均**相对于服务器根目录解析**（与 `identity-file` 一致），同时也**支持绝对路径**。
+
+Nukkit-MOT 会根据 **`https-private-key` 是否留空** 自动区分两种格式：
+
+- **`https-private-key` 非空** → 按 **PEM 格式**加载：`https-certificate` 为完整 PEM 证书链（叶子证书在前），`https-private-key` 为对应的 PEM 私钥。
+- **`https-private-key` 留空** → 按 **PKCS12 密钥库**（`.p12` / `.pfx`，一体包含证书链与私钥）加载 `https-certificate`。
+
+<Tabs groupId="cert-format">
+  <TabItem value="pem" label="PEM 证书链 + 私钥（推荐）">
+```yaml
+network-settings:
+  nethernet:
+    enabled: true
+    ice-servers: []
+    identity-file: keys/nethernet-identity.pem
+    identity-domain: ''
+    # highlight-start
+    https-certificate: certs/fullchain.pem
+    https-private-key: certs/privkey.pem
+    https-password: ''
+    https-reject-plaintext: true
+    # highlight-end
+```
+
+- `https-certificate` 请务必填写**叶子证书在前的完整证书链**（`fullchain.pem`），不要只填缺少中间证书的单个叶证书（`cert.pem`）。如果下载的压缩包把服务器证书和中间证书分成了两个文件（如 `certificate.crt` 和 `ca_bundle.crt`），按顺序拼接即可：
+
+```bash
+cat certificate.crt ca_bundle.crt > certs/fullchain.pem
+```
+
+- 私钥未加密时，`https-password` 留空 `''` 即可。
+- 若私钥为旧式 PKCS#1 格式（首行为 `-----BEGIN RSA PRIVATE KEY-----`）导致加载失败，可用 OpenSSL 转为 PKCS#8 格式（`-----BEGIN PRIVATE KEY-----`）：
+
+```bash
+openssl pkcs8 -topk8 -inform PEM -outform PEM -nocrypt \
+  -in certs/privkey.pem -out certs/privkey-pkcs8.pem
+```
+  </TabItem>
+  <TabItem value="pkcs12" label="PKCS12 密钥库（.p12 / .pfx）">
+```yaml
+network-settings:
+  nethernet:
+    enabled: true
+    ice-servers: []
+    identity-file: keys/nethernet-identity.pem
+    identity-domain: ''
+    # highlight-start
+    https-certificate: certs/signaling.p12
+    https-private-key: ''
+    https-password: file:certs/https-password.txt
+    https-reject-plaintext: true
+    # highlight-end
+```
+
+- 使用 PKCS12 文件时，**`https-private-key` 必须留空**。
+- 如果手头是 PEM 文件但想合并为 `.p12`：
+
+```bash
+openssl pkcs12 -export \
+  -in certs/fullchain.pem \
+  -inkey certs/privkey.pem \
+  -out certs/signaling.p12 \
+  -name nethernet
+```
+  </TabItem>
+</Tabs>
+
+### 从文件读取密码（`file:` 前缀） {#password-file}
+
+为了避免把密钥库或加密私钥密码明文留在 `nukkit-mot.yml` 中，可以将 `https-password` 设为 `file:` 路径（支持相对服务器根目录路径或绝对路径）：
+
+```yaml
+https-password: file:certs/https-password.txt
+```
+
+- 密码文件末尾的换行符（`\n` / `\r\n`）会被自动去除，不计入密码本身。
+- 在 Linux / macOS 上建议收紧私钥与密码文件权限：
+
+```bash
+chmod 600 certs/privkey.pem certs/https-password.txt
+```
+
+### 明文拒绝与双模式（`https-reject-plaintext`） {#plaintext-policy}
+
+| 取值 | TCP `server-port` 上的行为 |
+|------|---------------------------|
+| `true`（默认） | 提供 HTTPS 服务；收到同一端口上的明文 HTTP 信令请求时返回 `HTTP 426 Upgrade Required`（响应头含 `Upgrade: TLS/1.2`） |
+| `false` | 在同一 TCP 端口上同时接受 HTTPS 与明文 HTTP 信令，适合临时过渡或排查兼容问题 |
+
+## 重启并验证 {#verify}
+
+:::caution 必须重启服务器
+Nukkit-MOT **仅在启动时**读取一次 TLS 证书。执行 `/reload` **不会**重载 NetherNet 信令或加载新证书。无论是首次配置还是续期替换文件，完成后都需要**完整重启服务器**。
+:::
+
+### 1. 检查启动日志 {#verify-logs}
+
+重启后，在服务器控制台确认看到以下日志之一：
+
+- `https-reject-plaintext: true`（默认）：
+  ```log
+  NetherNet (WebRTC) 信令在 tcp/19132 上提供 HTTPS，明文信令请求将以 HTTP 426 拒绝
+  ```
+- `https-reject-plaintext: false`（双模式）：
+  ```log
+  NetherNet (WebRTC) 信令在 tcp/19132 上提供 HTTPS，同一端口仍接受明文信令
+  ```
+
+### 2. 使用命令行探测信令端口 {#verify-cli}
+
+可以直接探测内置的 `/v1/join` 端点（将 `mc.example.com` 和 `19132` 替换为你的实际域名和端口）：
+
+```bash
+# 1. 验证 HTTPS 返回 200 OK 且证书链受信任
+curl -i https://mc.example.com:19132/v1/join
+
+# 2. 验证明文策略（默认返回 426 Upgrade Required；双模式时返回 200 OK）
+curl -i http://mc.example.com:19132/v1/join
+
+# 3. 查看服务端实际提供的证书信息与过期时间
+openssl s_client -connect mc.example.com:19132 -servername mc.example.com </dev/null 2>/dev/null \
+  | openssl x509 -noout -subject -issuer -dates
+```
+
+### 3. 游戏客户端实测 {#verify-client}
+
+在 Minecraft 基岩版客户端中填写**证书覆盖的域名**（例如 `mc.example.com`，端口 `19132`）并尝试连接：
+
+- 客户端能够正常连接进服，无证书错误。
+- 新玩家首次连接不再弹出信任提示。
+
+## 证书续期与维护 {#renewal}
+
+由于 Nukkit-MOT 仅在启动时读取证书文件，自动续期工具（如 `acme.sh`、`Certbot`、`Certify The Web` 或 `Certd`）把新证书覆盖写入磁盘后，**需要重启服务器**才会启用新证书。
+
+- 建议在续期工具的钩子（如 `--reloadcmd` / `--deploy-hook`）中完成证书复制，并在服务器例行维护窗口重启，或通过 systemd / 开服面板脚本执行优雅重启。
+- 更换或续期 TLS 证书时**不要删除** `keys/nethernet-identity.pem`，运营者身份密钥与 HTTPS 证书彼此独立。
+
+## 常见报错与排查 {#troubleshooting}
+
+:::warning 证书加载失败会中止启动
+一旦配置了 `https-certificate` 但加载失败，Nukkit-MOT 会将其作为**致命启动错误**处理（输出 `NetherNet 启动失败：...` 并中止启动），不会静默降级为明文模式。请按报错修正配置，或先将 `https-certificate: ''` 留空以恢复明文启动。
+:::
+
+| 控制台报错 / 现象 | 常见原因 | 解决方法 |
+|-----------------|---------|---------|
+| `NetherNet 启动失败：Cannot read the TLS keystore ...` | `https-private-key` 留空导致进入 PKCS12 分支，但实际填写了 PEM 文件、文件不存在、文件损坏或密码错误 | 若使用 PEM，请补填 `https-private-key`；若使用 `.p12` / `.pfx`，请核对路径与 `https-password` |
+| `NetherNet 启动失败：Cannot use the TLS certificate chain ...` | PEM 证书链缺失/损坏、证书与私钥不匹配，或私钥格式不受支持 | 确认使用叶子证书在前的 `fullchain.pem`，核对证书与私钥成对，必要时将 PKCS#1 私钥转为 PKCS#8 |
+| `NetherNet 启动失败：Cannot read the NetherNet HTTPS password: ...` | `file:` 指定的密码文件不存在，或服务端进程无读取权限 | 核对报错中打印的文件路径（相对路径以服务器根目录为基准）并检查读取权限 |
+| `curl https://...` 校验证书失败或客户端仍无法进入 | 缺少中间证书、玩家填了裸 IP 而非域名、证书已过期，或误用了自签名 / Cloudflare 源服务器证书 | 改用公共 CA 签发的完整 `fullchain.pem`，让玩家用证书覆盖的域名连接，并在续期后重启服务器 |
+| TLS 握手前直接连接超时 | TCP `server-port`（默认 `19132`）未放行 | 在主机防火墙、云安全组和路由器端口转发中放行 **TCP `19132`** |
+
+## 相关文档 {#related}
+
+- [`nukkit-mot.yml` — `network-settings.nethernet`](nukkit-mot-yml.mdx#network-settings-nethernet)
+- [`server.properties` — `server-udp-ports`](server-properties.mdx#server-udp-ports)
+- [连接服务器](../getting-started/connect.md)
+- [常见问题](../getting-started/troubleshooting.md)

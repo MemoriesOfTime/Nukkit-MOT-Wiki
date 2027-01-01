@@ -238,6 +238,10 @@ network-settings:
     ice-servers: []
     identity-file: keys/nethernet-identity.pem
     identity-domain: ''
+    https-certificate: ''
+    https-private-key: ''
+    https-password: ''
+    https-reject-plaintext: true
 ```
 
 #### `enabled`
@@ -289,7 +293,9 @@ STUN 用于帮助 NAT 后的玩家发现直连媒体路径
 
 信令端口的 TLS 证书：PEM 证书链（叶子证书在前）或 PKCS12 文件，路径相对于服务器根目录
 
-通过 HTTPS 加入的玩家不会看到首次使用的信任提示，iOS 客户端没有证书则无法加入。留空则以明文提供服务
+通过 HTTPS 加入的玩家不会看到首次使用的信任提示，没有证书时大部分客户端将无法加入。留空则以明文提供服务
+
+完整的申请、配置与验证步骤见 [NetherNet HTTPS 证书配置](nethernet-tls.mdx)。
 
 #### `https-private-key`
 | 数据类型    | 默认值 |

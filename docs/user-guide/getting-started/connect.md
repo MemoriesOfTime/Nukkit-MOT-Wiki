@@ -83,6 +83,10 @@ Nukkit server supports the following Bedrock Edition clients:
 - Minecraft (PlayStation)
 - **NetEase Minecraft** (requires `client-support` configuration enabled)
 
+:::tip NetherNet HTTPS Certificate
+Most Bedrock clients joining over NetherNet require a publicly trusted TLS certificate on the signaling port. See [NetherNet HTTPS Certificate](../server-config/nethernet-tls.mdx) for setup instructions.
+:::
+
 :::info NetEase Client Support
 If using NetEase Minecraft client, make sure to enable in `nukkit-mot.yml`:
 ```yaml

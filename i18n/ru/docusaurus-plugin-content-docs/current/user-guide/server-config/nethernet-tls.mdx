@@ -1,0 +1,306 @@
+---
+sidebar_position: 4
+title: HTTPS-сертификат для NetherNet
+description: Настройте TLS-сертификат для встроенного порта сигналинга NetherNet в Nukkit-MOT, чтобы большинство клиентов Bedrock могли подключаться без запроса доверия при первом входе.
+keywords:
+  - Nukkit-MOT
+  - NetherNet
+  - HTTPS
+  - TLS
+  - SSL-сертификат
+  - PEM
+  - PKCS12
+  - сигналинг Bedrock
+---
+
+import FolderView from '@site/src/components/FolderView';
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
+
+# HTTPS-сертификат для NetherNet
+
+Начиная с Minecraft Bedrock Edition `1.26.50`, **NetherNet** (WebRTC) стал транспортом по умолчанию, а **клиенты `1.26.60+` полностью удалили поддержку RakNet**. Nukkit-MOT из коробки обслуживает сигналинг NetherNet на **TCP `server-port`** (по умолчанию `19132`) и позволяет включить HTTPS (TLS) прямо на этом порту без установки обратного прокси.
+
+## Зачем нужен сертификат {#why-https}
+
+По умолчанию параметр `https-certificate` пуст, и встроенный порт сигналинга работает по открытому HTTP:
+
+- **Большинство клиентов не смогут подключиться** без публично доверенного HTTPS-сертификата на порту сигналинга.
+- Даже в клиентах, которые ещё принимают открытый сигналинг, игроки видят **запрос доверия при первом входе**, привязанный к файлу идентичности оператора (`keys/nethernet-identity.pem`).
+
+После настройки действующего TLS-сертификата в `nukkit-mot.yml`:
+
+- **Большинство клиентов подключаются без проблем** без внешнего обратного прокси.
+- Игроки, подключающиеся по HTTPS, **больше не видят запрос доверия при первом использовании**.
+- Запросы сигналинга открытым текстом (HTTP) на том же порту по умолчанию отклоняются с кодом `HTTP 426 Upgrade Required` (настраивается параметром `https-reject-plaintext`).
+
+```mermaid
+flowchart LR
+    Client["Клиент Bedrock (1.21.90+ / 1.26.60+)"] -->|"1. HTTPS-сигналинг (TCP server-port)"| Signaling["Встроенный сигналинг Nukkit-MOT"]
+    Signaling -->|"Доверенный TLS-сертификат"| Trusted["Без запроса доверия и совместимость с клиентами"]
+    Client <-->|"2. Медиа WebRTC (UDP, всегда DTLS)"| Media["Медиапорт Nukkit-MOT (server-udp-ports)"]
+```
+
+:::info Область действия сертификата
+Игровой медиатрафик WebRTC (UDP) **всегда** шифруется с помощью DTLS независимо от этой настройки. Настраиваемый здесь сертификат защищает только **TCP-порт сигналинга `server-port`**.
+:::
+
+## Предварительные требования {#prerequisites}
+
+Перед получением сертификата убедитесь, что выполнены следующие условия:
+
+1. **Доменное имя (настоятельно рекомендуется)** — Направьте `A` (IPv4) или `AAAA` (IPv6) запись, например `mc.example.com`, на публичный IP-адрес сервера.
+   - Адрес, который игроки вводят в Minecraft, **должен совпадать** с именем хоста (или IP), указанным в SAN (Subject Alternative Name) сертификата. Если сертификат выдан на `mc.example.com`, игроки должны подключаться именно по `mc.example.com`, а не по голому IP.
+   - Домен позволяет использовать проверку **DNS-01**, для которой не требуется открывать порты `80` или `443` на игровом сервере.
+2. **Открытые порты в файрволе** — Разрешите входящий **TCP `server-port`** (по умолчанию `19132`) для HTTPS-сигналинга и оставьте открытым **UDP `server-port`** (или заданный в [`server-udp-ports`](server-properties.mdx#server-udp-ports)) для медиатрафика WebRTC.
+3. **Сертификат от публично доверенного УЦ (CA)** — Цепочка сертификатов должна доверяться операционным системам игроков.
+
+:::warning Какие сертификаты не подойдут
+- **Самоподписанные сертификаты** отклоняются большинством клиентов.
+- **Cloudflare Origin Certificates** доверяются только прокси-серверам Cloudflare — клиенты Minecraft при прямом подключении к серверу им **не доверяют**.
+:::
+
+## Где получить бесплатный TLS-сертификат {#obtain-certificate}
+
+Ниже перечислены надёжные веб-сервисы и ACME-инструменты для получения бесплатных сертификатов от публичных УЦ.
+
+### Онлайн-порталы (для быстрого старта) {#web-portals}
+
+| Сервис | Кому подойдёт | Поддерживаемые цели | Особенности |
+|--------|---------------|---------------------|-------------|
+| [ZeroSSL](https://zerossl.com/) | Быстрый выпуск в браузере и IPv4 | Домен, публичный IPv4 (HTTP-проверка) | Бесплатные 90-дневные сертификаты через веб-панель и ACME API; на бесплатном тарифе ограничено число активных сертификатов |
+| [FreeSSL.cn](https://freessl.cn/) | Веб-управление (китайский интерфейс) | Домен, Wildcard | Выпуск бесплатных сертификатов, напоминания о сроке действия и автоматизация через ACME |
+| [OHTTPS](https://ohttps.com/) | Облачное автообновление и деплой | Домен, Wildcard, публичный IP | Визуальный выпуск, автопродление и доставка сертификатов на серверы и панели |
+| [Alibaba Cloud CAS](https://www.aliyun.com/product/cas) / [Tencent Cloud SSL](https://cloud.tencent.com/product/ssl) | Пользователям соответствующих облаков | Один домен | Бесплатные 90-дневные DV-сертификаты, готовые архивы для Nginx (PEM) и IIS/Tomcat (PKCS12 `.pfx`) |
+
+### ACME-клиенты и панели автообновления (рекомендуется для постоянных серверов) {#acme-tools}
+
+Бесплатные сертификаты имеют короткий срок действия (обычно 90 дней или меньше), поэтому лучше настроить автоматическое продление:
+
+| Инструмент / УЦ | Платформа | Особенности |
+|-----------------|-----------|-------------|
+| [Let's Encrypt](https://letsencrypt.org/) | Публичный УЦ | Самый популярный бесплатный УЦ, доверяется всеми основными платформами; поддерживает домены, wildcard и краткосрочные (~6 дней) IP-сертификаты через ACME |
+| [acme.sh](https://github.com/acmesh-official/acme.sh) | Linux / macOS | Shell-скрипт без зависимостей, поддерживает более 100 DNS-провайдеров для автоматической проверки DNS-01 (порты 80/443 не нужны) |
+| [Certbot](https://certbot.eff.org/) | Linux / macOS | Официальный ACME-клиент EFF; сразу создаёт готовые `fullchain.pem` и `privkey.pem` |
+| [Certify The Web](https://certifytheweb.com/) | Windows | Графический ACME-клиент для Windows; умеет экспортировать PEM и PKCS12 (`.pfx`) |
+| [win-acme](https://www.win-acme.com/) | Windows | Лёгкий ACME-клиент для Windows с автопродлением по расписанию |
+| [Certd](https://certd.docmirror.cn/) | Docker / Self-hosted | Открытый веб-инструмент для автоматического выпуска, продления и доставки сертификатов в локальные или удалённые каталоги |
+| [AllinSSL](https://allinssl.com/) | Docker / Self-hosted | Открытая веб-панель управления жизненным циклом SSL-сертификатов |
+
+### Примеры команд для выпуска {#command-examples}
+
+<Tabs groupId="acme-clients">
+  <TabItem value="acmesh" label="acme.sh (DNS-01, без порта 80)">
+```bash
+# 1. Установите acme.sh
+curl https://get.acme.sh | sh -s email=admin@example.com
+
+# 2. Выпустите сертификат через DNS API (пример для Cloudflare; другие провайдеры см. в документации acme.sh)
+export CF_Token="your_cloudflare_api_token"
+~/.acme.sh/acme.sh --issue --dns dns_cf -d mc.example.com --server letsencrypt
+
+# 3. Установите полную цепочку и приватный ключ в каталог certs/ сервера Nukkit-MOT
+mkdir -p /path/to/nukkit/certs
+~/.acme.sh/acme.sh --install-cert -d mc.example.com \
+  --fullchain-file /path/to/nukkit/certs/fullchain.pem \
+  --key-file       /path/to/nukkit/certs/privkey.pem
+```
+  </TabItem>
+  <TabItem value="certbot" label="Certbot (Linux)">
+```bash
+# Автономная проверка HTTP-01 (на время выпуска требуется свободный и открытый TCP-порт 80)
+sudo certbot certonly --standalone -d mc.example.com
+
+# Готовые файлы находятся по путям:
+# /etc/letsencrypt/live/mc.example.com/fullchain.pem
+# /etc/letsencrypt/live/mc.example.com/privkey.pem
+```
+  </TabItem>
+  <TabItem value="ip-cert" label="Только публичный IP (без домена)">
+Если домена нет, получить доверенный сертификат на публичный IP можно двумя способами (оба требуют доступности TCP-порта `80` или `443` на этом IP для проверки HTTP-01 / TLS-ALPN-01; на приватные локальные IP публичные сертификаты не выдаются):
+
+- **Веб-панель ZeroSSL (90-дневный IPv4)**: укажите публичный IPv4 в панели [ZeroSSL](https://zerossl.com/), пройдите проверку загрузкой HTTP-файла и скачайте архив с сертификатом.
+- **Краткосрочный IP-сертификат Let's Encrypt (~6 дней)**: доступен через профиль ACME `shortlived`, например с `acme.sh`:
+
+```bash
+~/.acme.sh/acme.sh --issue -d 203.0.113.10 --standalone \
+  --server letsencrypt --certificate-profile shortlived
+```
+
+Поскольку такой сертификат действует ~160 часов, необходимо автоматизировать и продление, и перезапуск сервера.
+  </TabItem>
+</Tabs>
+
+## Настройка `nukkit-mot.yml` {#configure-nukkit-mot}
+
+Поместите файлы сертификата в каталог, например `certs/`, внутри корня сервера (или укажите абсолютный путь, например `/etc/letsencrypt/live/mc.example.com/...`):
+
+<FolderView
+  paths={[
+    'nukkit-mot.yml',
+    'keys/nethernet-identity.pem',
+    'certs/fullchain.pem',
+    'certs/privkey.pem',
+    'certs/signaling.p12',
+    'certs/https-password.txt'
+  ]}
+/>
+
+В Nukkit-MOT пути в `https-certificate`, `https-private-key`, а также относительные пути `file:` в `https-password` разрешаются **относительно корневого каталога сервера** (как и `identity-file`); **абсолютные пути также поддерживаются**.
+
+Выбор между **PEM** и **PKCS12** зависит от того, заполнен ли `https-private-key`:
+
+- **`https-private-key` указан** → `https-certificate` читается как **цепочка PEM (листовой сертификат первым)**, а `https-private-key` — как его приватный ключ PEM.
+- **`https-private-key` пуст** → `https-certificate` читается как **хранилище PKCS12** (`.p12` / `.pfx`, содержащее цепочку сертификатов и приватный ключ).
+
+<Tabs groupId="cert-format">
+  <TabItem value="pem" label="Цепочка PEM + приватный ключ (рекомендуется)">
+```yaml
+network-settings:
+  nethernet:
+    enabled: true
+    ice-servers: []
+    identity-file: keys/nethernet-identity.pem
+    identity-domain: ''
+    # highlight-start
+    https-certificate: certs/fullchain.pem
+    https-private-key: certs/privkey.pem
+    https-password: ''
+    https-reject-plaintext: true
+    # highlight-end
+```
+
+- Всегда указывайте в `https-certificate` **полную цепочку с листовым сертификатом в начале** (`fullchain.pem`), а не один листовой файл (`cert.pem`) без промежуточных сертификатов. Если УЦ выдал их раздельно (`certificate.crt` и `ca_bundle.crt`), объедините их в правильном порядке:
+
+```bash
+cat certificate.crt ca_bundle.crt > certs/fullchain.pem
+```
+
+- Если приватный ключ не зашифрован, оставьте `https-password: ''`.
+- Если приватный ключ в устаревшем формате PKCS#1 (`-----BEGIN RSA PRIVATE KEY-----`) и сервер не может его прочитать, преобразуйте его в PKCS#8 (`-----BEGIN PRIVATE KEY-----`):
+
+```bash
+openssl pkcs8 -topk8 -inform PEM -outform PEM -nocrypt \
+  -in certs/privkey.pem -out certs/privkey-pkcs8.pem
+```
+  </TabItem>
+  <TabItem value="pkcs12" label="Хранилище PKCS12 (.p12 / .pfx)">
+```yaml
+network-settings:
+  nethernet:
+    enabled: true
+    ice-servers: []
+    identity-file: keys/nethernet-identity.pem
+    identity-domain: ''
+    # highlight-start
+    https-certificate: certs/signaling.p12
+    https-private-key: ''
+    https-password: file:certs/https-password.txt
+    https-reject-plaintext: true
+    # highlight-end
+```
+
+- При использовании PKCS12 поле **`https-private-key` должно оставаться пустым**.
+- Чтобы собрать `.p12` из существующих PEM-файлов:
+
+```bash
+openssl pkcs12 -export \
+  -in certs/fullchain.pem \
+  -inkey certs/privkey.pem \
+  -out certs/signaling.p12 \
+  -name nethernet
+```
+  </TabItem>
+</Tabs>
+
+### Чтение пароля из файла (`file:`) {#password-file}
+
+Чтобы не хранить пароль открытым текстом прямо в `nukkit-mot.yml`, укажите префикс `file:` (путь относительно корня сервера или абсолютный):
+
+```yaml
+https-password: file:certs/https-password.txt
+```
+
+- Завершающий перевод строки (`\n` / `\r\n`) в файле пароля автоматически удаляется и не считается частью пароля.
+- В Linux / macOS ограничьте права доступа к приватному ключу и файлу пароля:
+
+```bash
+chmod 600 certs/privkey.pem certs/https-password.txt
+```
+
+### Отклонение открытого текста или двойной режим (`https-reject-plaintext`) {#plaintext-policy}
+
+| Значение | Поведение на TCP `server-port` |
+|----------|--------------------------------|
+| `true` (по умолчанию) | Обслуживает HTTPS и отвечает `HTTP 426 Upgrade Required` (с заголовком `Upgrade: TLS/1.2`) на запросы сигналинга открытым текстом |
+| `false` | Принимает одновременно HTTPS и открытый HTTP-сигналинг на одном TCP-порту — удобно на время миграции или отладки |
+
+## Перезапуск и проверка {#verify}
+
+:::caution Требуется перезапуск сервера
+Nukkit-MOT читает TLS-сертификат **только при запуске сервера**. Команда `/reload` **не** перезагружает сигналинг NetherNet и не подхватывает обновлённые файлы сертификата. После первичной настройки или продления сертификата обязательно полностью перезапустите сервер.
+:::
+
+### 1. Проверьте журнал запуска {#verify-logs}
+
+После перезапуска убедитесь, что в консоли сервера появилась одна из следующих строк:
+
+- При `https-reject-plaintext: true` (по умолчанию):
+  ```log
+  Сигнальный канал NetherNet (WebRTC) работает по HTTPS на tcp/19132; запросы сигналинга открытым текстом отклоняются с HTTP 426
+  ```
+- При `https-reject-plaintext: false`:
+  ```log
+  Сигнальный канал NetherNet (WebRTC) работает по HTTPS на tcp/19132; сигналинг открытым текстом по-прежнему принимается на том же порт
+  ```
+
+### 2. Проверьте конечную точку сигналинга {#verify-cli}
+
+Проверьте работу TLS и политики открытого текста напрямую на встроенной точке `/v1/join` (замените `mc.example.com` и `19132` на ваши значения):
+
+```bash
+# 1. Проверка HTTPS: должен вернуть 200 OK с доверенной цепочкой сертификатов
+curl -i https://mc.example.com:19132/v1/join
+
+# 2. Проверка открытого HTTP (426 Upgrade Required по умолчанию; 200 при https-reject-plaintext: false)
+curl -i http://mc.example.com:19132/v1/join
+
+# 3. Просмотр выдаваемой цепочки и срока действия сертификата
+openssl s_client -connect mc.example.com:19132 -servername mc.example.com </dev/null 2>/dev/null \
+  | openssl x509 -noout -subject -issuer -dates
+```
+
+### 3. Проверьте в клиенте Minecraft Bedrock {#verify-client}
+
+Добавьте сервер в Minecraft Bedrock по **домену, покрытому сертификатом** (например, `mc.example.com`, порт `19132`), и проверьте подключение:
+
+- Клиенты подключаются без ошибок TLS.
+- Новые игроки больше не видят запрос доверия при первом входе.
+
+## Продление сертификатов {#renewal}
+
+Поскольку Nukkit-MOT загружает файлы сертификата только при запуске, одной замены файлов на диске недостаточно — **сервер нужно перезапустить**, чтобы вступил в силу новый срок действия.
+
+- Настройте хук продления в `acme.sh`, `Certbot`, `Certify The Web` или `Certd`, чтобы обновлять `fullchain.pem` / `privkey.pem` (или `.p12`), и перезапускайте сервер в плановое окно обслуживания либо через скрипт systemd / панели управления.
+- **Не удаляйте** `keys/nethernet-identity.pem` при продлении TLS-сертификата — ключ идентичности оператора не зависит от HTTPS-сертификата.
+
+## Устранение неполадок {#troubleshooting}
+
+:::warning Ошибка сертификата прерывает запуск
+Если `https-certificate` задан, но не может быть загружен, Nukkit-MOT считает это **фатальной ошибкой запуска** (`Не удалось запустить NetherNet: ...`) и останавливает сервер вместо тихого отката к открытому HTTP. Исправьте конфигурацию или очистите `https-certificate: ''`, чтобы временно вернуться к открытому режиму.
+:::
+
+| Ошибка в консоли / симптом | Вероятная причина | Решение |
+|----------------------------|-------------------|---------|
+| `Не удалось запустить NetherNet: Cannot read the TLS keystore ...` | Поле `https-private-key` пустое, поэтому сервер читает `https-certificate` как PKCS12, но файл на деле PEM, отсутствует, повреждён или неверен пароль | Для PEM заполните `https-private-key`; для `.p12` / `.pfx` проверьте путь и `https-password` |
+| `Не удалось запустить NetherNet: Cannot use the TLS certificate chain ...` | Файл цепочки PEM отсутствует/повреждён, ключ не соответствует сертификату или используется неподдерживаемый формат ключа | Используйте `fullchain.pem` (листовой сертификат первым), проверьте пару сертификат/ключ и при необходимости конвертируйте ключ PKCS#1 в PKCS#8 |
+| `Не удалось запустить NetherNet: Cannot read the NetherNet HTTPS password: ...` | Файл после `file:` не существует или недоступен для чтения процессу сервера | Проверьте путь из текста ошибки (относительные пути считаются от корня сервера) и права доступа |
+| `curl https://...` падает с ошибкой проверки сертификата или клиенты не входят | В цепочке нет промежуточных сертификатов, игрок подключается по IP вместо домена, срок истёк или использован самоподписанный / Cloudflare Origin сертификат | Используйте полный `fullchain.pem` от публичного УЦ, подключайтесь по точному домену из сертификата и перезапускайте сервер после продления |
+| Таймаут ещё до TLS-рукопожатия | Заблокирован TCP `server-port` (по умолчанию `19132`) | Откройте **TCP `19132`** в файрволе ОС, группах безопасности облака и пробросе портов роутера |
+
+## Связанные страницы {#related}
+
+- [`nukkit-mot.yml` — `network-settings.nethernet`](nukkit-mot-yml.mdx#network-settings-nethernet)
+- [`server.properties` — `server-udp-ports`](server-properties.mdx#server-udp-ports)
+- [Подключение к серверу](../getting-started/connect.md)
+- [Устранение неполадок](../getting-started/troubleshooting.md)

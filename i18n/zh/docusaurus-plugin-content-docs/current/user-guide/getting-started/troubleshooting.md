@@ -126,6 +126,14 @@ netease-settings:
 - 在防火墙放行 `server-port` 的 TCP（NetherNet 信令）
 - 放行媒体 UDP 端口的入站（防火墙/云安全组/端口转发）——默认媒体与 RakNet 共用 `server-port` 的 UDP 侧（`19132`），RakNet 本就要求放行；钉住独立端口（`19134` 等）时则必须显式放行。端口窗口与 NAT 端口映射详见 [`server-udp-ports`](../server-config/server-properties.mdx#server-udp-ports)
 
+### 客户端无法通过 NetherNet 进入 / 首次连接弹出信任提示
+
+**问题描述:**
+未配置 HTTPS 时大部分客户端经 NetherNet 无法正常连接服务器，或首次加入时弹出运营者信任提示。
+
+**解决方案:**
+- 在 `nukkit-mot.yml` 中为内置 NetherNet 信令端口配置受公共 CA 信任的 TLS 证书并重启服务器。完整步骤见 [NetherNet HTTPS 证书配置](../server-config/nethernet-tls.mdx)。
+
 ## 插件问题
 
 ### 插件加载失败 (红色)

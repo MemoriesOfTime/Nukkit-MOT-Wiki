@@ -1,0 +1,306 @@
+---
+sidebar_position: 4
+title: NetherNet HTTPS Certificate
+description: Configure a TLS certificate for Nukkit-MOT's built-in NetherNet signaling port so most Bedrock clients can join smoothly without a first-use trust prompt.
+keywords:
+  - Nukkit-MOT
+  - NetherNet
+  - HTTPS
+  - TLS
+  - SSL certificate
+  - PEM
+  - PKCS12
+  - Bedrock signaling
+---
+
+import FolderView from '@site/src/components/FolderView';
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
+
+# NetherNet HTTPS Certificate
+
+Starting with Minecraft Bedrock Edition `1.26.50`, **NetherNet** (WebRTC) is the default client transport, and **`1.26.60+` clients have removed RakNet completely**. Nukkit-MOT serves NetherNet signaling on **TCP `server-port`** (default `19132`) out of the box, and lets you enable HTTPS (TLS) directly on that port without putting a reverse proxy in front.
+
+## Why Configure a Certificate {#why-https}
+
+By default, `https-certificate` is left empty and the built-in signaling port serves plaintext HTTP:
+
+- **Most clients cannot join properly** without a publicly trusted HTTPS certificate on the signaling port.
+- Even on clients that still accept plaintext signaling, players see a **first-use trust prompt** tied to the operator identity file (`keys/nethernet-identity.pem`).
+
+Once you configure a valid TLS certificate in `nukkit-mot.yml`:
+
+- **Most clients can join normally** without putting an external reverse proxy in front.
+- Players joining over HTTPS **no longer see the first-use trust prompt**.
+- Plaintext HTTP signaling requests on the same port are rejected with `HTTP 426 Upgrade Required` by default (configurable via `https-reject-plaintext`).
+
+```mermaid
+flowchart LR
+    Client["Bedrock Client (1.21.90+ / 1.26.60+)"] -->|"1. HTTPS Signaling (TCP server-port)"| Signaling["Nukkit-MOT Built-in Signaling"]
+    Signaling -->|"Valid TLS Certificate"| Trusted["No Trust Prompt & Broad Client Support"]
+    Client <-->|"2. WebRTC Media (UDP, Always DTLS)"| Media["Nukkit-MOT Media (server-udp-ports)"]
+```
+
+:::info Scope of this Certificate
+WebRTC game media traffic (UDP) is **always** encrypted with DTLS regardless of this setting. The certificate configured here only secures the **TCP `server-port` signaling endpoint**.
+:::
+
+## Prerequisites {#prerequisites}
+
+Before requesting a certificate, make sure the following are ready:
+
+1. **A domain name (strongly recommended)** — Point an `A` (IPv4) or `AAAA` (IPv6) record such as `mc.example.com` to your server's public IP.
+   - The address players type in Minecraft **must match** a hostname (or IP) listed in the certificate's SAN (Subject Alternative Name). If your certificate is issued for `mc.example.com`, players must connect via `mc.example.com`, not the raw IP.
+   - Using a domain allows **DNS-01 verification**, which does not require opening ports `80` or `443` on your game host.
+2. **Open firewall ports** — Allow inbound **TCP `server-port`** (default `19132`) for HTTPS signaling, and keep **UDP `server-port`** (or your custom [`server-udp-ports`](server-properties.mdx#server-udp-ports)) open for WebRTC media.
+3. **A publicly trusted CA certificate** — The certificate must chain up to a root CA trusted by players' operating systems.
+
+:::warning Certificates That Will Not Work
+- **Self-signed certificates** are rejected by most clients.
+- **Cloudflare Origin Certificates** are only trusted by Cloudflare's proxy edge — they are **not** trusted by Minecraft clients connecting directly to your server.
+:::
+
+## Obtain a Free TLS Certificate {#obtain-certificate}
+
+You can obtain a publicly trusted free certificate from any of the services or ACME tools below.
+
+### Online Web Portals (Beginner Friendly) {#web-portals}
+
+| Service | Best For | Supported Targets | Highlights |
+|---------|----------|-------------------|------------|
+| [ZeroSSL](https://zerossl.com/) | Quick browser issuance & IPv4 | Domain, Public IPv4 (HTTP verification) | Free 90-day certificates with a visual dashboard and ACME API; free tier caps the number of active certificates |
+| [FreeSSL.cn](https://freessl.cn/) | Chinese-speaking operators | Domain, Wildcard | Web portal with Chinese UI, expiry reminders, and ACME automation |
+| [OHTTPS](https://ohttps.com/) | Hosted auto-renewal & multi-node | Domain, Wildcard, Public IP | Supports visual issuance, automated renewal, and pushing certificates to servers/panels |
+| [Alibaba Cloud CAS](https://www.aliyun.com/product/cas) / [Tencent Cloud SSL](https://cloud.tencent.com/product/ssl) | Servers hosted on major Chinese clouds | Single Domain | Free 90-day DV certificates downloadable as Nginx (PEM) or IIS/Tomcat (PKCS12 `.pfx`) bundles |
+
+### ACME Clients & Self-Hosted Renewal Panels (Recommended for Long-Term Servers) {#acme-tools}
+
+Free public certificates have short lifetimes (typically 90 days or shorter), so automated renewal is strongly recommended:
+
+| Tool / CA | Platform | Highlights |
+|-----------|----------|------------|
+| [Let's Encrypt](https://letsencrypt.org/) | Public CA | The most widely used free CA, trusted across all major platforms; supports domains, wildcards, and short-lived (~6-day) IP certificates via ACME |
+| [acme.sh](https://github.com/acmesh-official/acme.sh) | Linux / macOS | Zero-dependency shell script supporting 100+ DNS providers for automatic DNS-01 issuance (no port 80/443 needed) |
+| [Certbot](https://certbot.eff.org/) | Linux / macOS | Official EFF ACME client; outputs ready-to-use `fullchain.pem` and `privkey.pem` |
+| [Certify The Web](https://certifytheweb.com/) | Windows | GUI ACME client for Windows; exports PEM or PKCS12 (`.pfx`) directly |
+| [win-acme](https://www.win-acme.com/) | Windows | Lightweight Windows ACME client with scheduled auto-renewal |
+| [Certd](https://certd.docmirror.cn/) | Docker / Self-hosted | Open-source web pipeline for automated issuance, renewal, and deployment to local or remote directories |
+| [AllinSSL](https://allinssl.com/) | Docker / Self-hosted | Open-source visual SSL lifecycle management panel |
+
+### Quick Command Examples {#command-examples}
+
+<Tabs groupId="acme-clients">
+  <TabItem value="acmesh" label="acme.sh (DNS-01, no port 80)">
+```bash
+# 1. Install acme.sh
+curl https://get.acme.sh | sh -s email=admin@example.com
+
+# 2. Issue via DNS API (Cloudflare example; see acme.sh wiki for other providers)
+export CF_Token="your_cloudflare_api_token"
+~/.acme.sh/acme.sh --issue --dns dns_cf -d mc.example.com --server letsencrypt
+
+# 3. Install the full chain and private key into your Nukkit-MOT certs/ folder
+mkdir -p /path/to/nukkit/certs
+~/.acme.sh/acme.sh --install-cert -d mc.example.com \
+  --fullchain-file /path/to/nukkit/certs/fullchain.pem \
+  --key-file       /path/to/nukkit/certs/privkey.pem
+```
+  </TabItem>
+  <TabItem value="certbot" label="Certbot (Linux)">
+```bash
+# Standalone HTTP-01 (temporarily requires TCP port 80 to be free and open)
+sudo certbot certonly --standalone -d mc.example.com
+
+# Output files live under:
+# /etc/letsencrypt/live/mc.example.com/fullchain.pem
+# /etc/letsencrypt/live/mc.example.com/privkey.pem
+```
+  </TabItem>
+  <TabItem value="ip-cert" label="Public IP Only (No Domain)">
+If you do not own a domain, you have two main options for a public IP address (both require inbound TCP port `80` or `443` on that IP for HTTP-01 / TLS-ALPN-01 validation; private LAN IPs cannot get public CA certificates):
+
+- **ZeroSSL Web Portal (90-day IPv4)**: Enter your public IPv4 in the [ZeroSSL](https://zerossl.com/) dashboard, complete HTTP File Upload verification, and download the certificate bundle.
+- **Let's Encrypt Short-Lived IP Certificate (~6 days)**: Supported in production via the `shortlived` ACME profile, e.g. with `acme.sh`:
+
+```bash
+~/.acme.sh/acme.sh --issue -d 203.0.113.10 --standalone \
+  --server letsencrypt --certificate-profile shortlived
+```
+
+Because short-lived IP certificates expire in ~160 hours, automate both renewal and server restart.
+  </TabItem>
+</Tabs>
+
+## Configure `nukkit-mot.yml` {#configure-nukkit-mot}
+
+Place your certificate files in a directory such as `certs/` inside your server root (or reference an absolute path like `/etc/letsencrypt/live/mc.example.com/...`):
+
+<FolderView
+  paths={[
+    'nukkit-mot.yml',
+    'keys/nethernet-identity.pem',
+    'certs/fullchain.pem',
+    'certs/privkey.pem',
+    'certs/signaling.p12',
+    'certs/https-password.txt'
+  ]}
+/>
+
+In Nukkit-MOT, `https-certificate`, `https-private-key`, and relative `file:` password paths are all resolved against the **server root directory** (the same base as `identity-file`), and **absolute paths are also supported**.
+
+Nukkit-MOT selects between **PEM** and **PKCS12** based on whether `https-private-key` is filled in:
+
+- **`https-private-key` is non-empty** → loads `https-certificate` as a **PEM chain (leaf certificate first)** and `https-private-key` as its PEM private key.
+- **`https-private-key` is empty** → loads `https-certificate` as a **PKCS12 keystore** (`.p12` / `.pfx`, carrying both certificate chain and private key).
+
+<Tabs groupId="cert-format">
+  <TabItem value="pem" label="PEM Chain + Private Key (Recommended)">
+```yaml
+network-settings:
+  nethernet:
+    enabled: true
+    ice-servers: []
+    identity-file: keys/nethernet-identity.pem
+    identity-domain: ''
+    # highlight-start
+    https-certificate: certs/fullchain.pem
+    https-private-key: certs/privkey.pem
+    https-password: ''
+    https-reject-plaintext: true
+    # highlight-end
+```
+
+- Always point `https-certificate` to the **full chain with the leaf certificate first** (`fullchain.pem`), not a bare leaf certificate (`cert.pem`) missing intermediates. If your CA gave you separate files (`certificate.crt` and `ca_bundle.crt`), merge them in order:
+
+```bash
+cat certificate.crt ca_bundle.crt > certs/fullchain.pem
+```
+
+- Leave `https-password: ''` when the private key is unencrypted.
+- If your private key is in legacy PKCS#1 format (`-----BEGIN RSA PRIVATE KEY-----`) and fails to load, convert it to PKCS#8 (`-----BEGIN PRIVATE KEY-----`):
+
+```bash
+openssl pkcs8 -topk8 -inform PEM -outform PEM -nocrypt \
+  -in certs/privkey.pem -out certs/privkey-pkcs8.pem
+```
+  </TabItem>
+  <TabItem value="pkcs12" label="PKCS12 Keystore (.p12 / .pfx)">
+```yaml
+network-settings:
+  nethernet:
+    enabled: true
+    ice-servers: []
+    identity-file: keys/nethernet-identity.pem
+    identity-domain: ''
+    # highlight-start
+    https-certificate: certs/signaling.p12
+    https-private-key: ''
+    https-password: file:certs/https-password.txt
+    https-reject-plaintext: true
+    # highlight-end
+```
+
+- **`https-private-key` must stay empty** for PKCS12 files.
+- To bundle existing PEM files into a `.p12` keystore:
+
+```bash
+openssl pkcs12 -export \
+  -in certs/fullchain.pem \
+  -inkey certs/privkey.pem \
+  -out certs/signaling.p12 \
+  -name nethernet
+```
+  </TabItem>
+</Tabs>
+
+### Reading the Password from a File (`file:`) {#password-file}
+
+Instead of putting a plaintext password directly into `nukkit-mot.yml`, you can prefix `https-password` with `file:` (relative to the server root or absolute):
+
+```yaml
+https-password: file:certs/https-password.txt
+```
+
+- Trailing line breaks (`\n` / `\r\n`) at the end of the password file are automatically stripped and are not treated as part of the password.
+- On Linux/macOS, restrict access to private keys and password files:
+
+```bash
+chmod 600 certs/privkey.pem certs/https-password.txt
+```
+
+### Plaintext Rejection vs. Dual-Mode (`https-reject-plaintext`) {#plaintext-policy}
+
+| Value | Behavior on TCP `server-port` |
+|-------|-------------------------------|
+| `true` (default) | Serves HTTPS and answers plaintext HTTP signaling requests with `HTTP 426 Upgrade Required` (including `Upgrade: TLS/1.2`). |
+| `false` | Accepts both HTTPS and plaintext HTTP signaling on the same TCP port. Useful during temporary migration or troubleshooting. |
+
+## Restart and Verify {#verify}
+
+:::caution Restart Required
+Nukkit-MOT loads the TLS certificate **only at server startup**. Running `/reload` does **not** reload NetherNet signaling or pick up new certificate files. Always perform a full server restart after configuring or renewing a certificate.
+:::
+
+### 1. Check Startup Logs {#verify-logs}
+
+Look for one of the following lines in the server console after restart:
+
+- With `https-reject-plaintext: true` (default):
+  ```log
+  NetherNet (WebRTC) signaling is serving HTTPS on tcp/19132; plaintext signaling is rejected with HTTP 426
+  ```
+- With `https-reject-plaintext: false`:
+  ```log
+  NetherNet (WebRTC) signaling is serving HTTPS on tcp/19132; plaintext signaling is still accepted on the same port
+  ```
+
+### 2. Probe the Signaling Endpoint {#verify-cli}
+
+You can verify both TLS and the plaintext policy directly against the built-in `/v1/join` endpoint (replace `mc.example.com` and `19132` with your own address and port):
+
+```bash
+# 1. Verify HTTPS returns 200 OK with a trusted certificate chain
+curl -i https://mc.example.com:19132/v1/join
+
+# 2. Verify plaintext behavior (426 Upgrade Required by default; 200 when https-reject-plaintext is false)
+curl -i http://mc.example.com:19132/v1/join
+
+# 3. Inspect the served certificate chain and expiration date
+openssl s_client -connect mc.example.com:19132 -servername mc.example.com </dev/null 2>/dev/null \
+  | openssl x509 -noout -subject -issuer -dates
+```
+
+### 3. Test in Minecraft Bedrock {#verify-client}
+
+Add your server in Minecraft Bedrock using the **domain name covered by the certificate** (e.g. `mc.example.com`, port `19132`) and connect:
+
+- Clients connect without TLS errors.
+- New players no longer see the first-use trust prompt.
+
+## Renewing Certificates {#renewal}
+
+Because Nukkit-MOT reads certificate files only when starting up, replacing the files on disk is not enough on its own — **the server must be restarted** before the new expiry date takes effect.
+
+- When using `acme.sh`, `Certbot`, `Certify The Web`, or `Certd`, configure the renewal hook to copy updated `fullchain.pem` / `privkey.pem` (or `.p12`) into your server directory, and schedule a graceful server restart during your maintenance window (or trigger your service manager / panel restart script in the deploy hook).
+- Do **not** delete `keys/nethernet-identity.pem` when renewing TLS certificates — the operator identity key is independent of your HTTPS certificate.
+
+## Troubleshooting {#troubleshooting}
+
+:::warning Certificate Errors Abort Startup
+If `https-certificate` is set but cannot be loaded, Nukkit-MOT treats it as a **fatal startup error** (`NetherNet failed to start: ...`) and shuts down instead of silently falling back to plaintext. Fix the configuration or clear `https-certificate: ''` to start in plaintext mode.
+:::
+
+| Console Error / Symptom | Likely Cause | Solution |
+|-------------------------|--------------|----------|
+| `NetherNet failed to start: Cannot read the TLS keystore ...` | `https-private-key` was left empty so Nukkit-MOT tried to parse `https-certificate` as PKCS12, but the file is actually PEM, missing, corrupted, or the password is wrong | For PEM files, set `https-private-key`; for `.p12` / `.pfx`, verify the file path and `https-password` |
+| `NetherNet failed to start: Cannot use the TLS certificate chain ...` | PEM chain file is missing/malformed, private key does not match the certificate, or the key format is unsupported | Ensure `fullchain.pem` has leaf certificate first, verify cert/key match, and convert PKCS#1 keys to PKCS#8 |
+| `NetherNet failed to start: Cannot read the NetherNet HTTPS password: ...` | The path after `file:` does not exist or cannot be read by the server process | Check the path printed in the error (resolved from the server root if relative) and verify file read permissions |
+| `curl https://...` fails with certificate verify error or clients still cannot join | Certificate chain is missing intermediate certs, hostname does not match SAN, certificate expired, or a self-signed / Cloudflare Origin cert was used | Use `fullchain.pem` from a publicly trusted CA, make sure players connect via the exact domain in the certificate, and restart the server after renewal |
+| Connection times out before TLS handshake | TCP `server-port` (default `19132`) is blocked | Open **TCP `19132`** in the OS firewall, cloud security group, and router port forwarding |
+
+## Related Pages {#related}
+
+- [`nukkit-mot.yml` — `network-settings.nethernet`](nukkit-mot-yml.mdx#network-settings-nethernet)
+- [`server.properties` — `server-udp-ports`](server-properties.mdx#server-udp-ports)
+- [Connect to Server](../getting-started/connect.md)
+- [Troubleshooting](../getting-started/troubleshooting.md)
